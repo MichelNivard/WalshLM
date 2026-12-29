@@ -1,26 +1,38 @@
 """Recover decoded weights with identity inputs, then check BF16 × BF16 with FP32 sums."""
 from pathlib import Path
 import numpy as np
-import struct,sys,subprocess
-from walshlm import codec as c
+import struct,sys,subprocess,os
+from walshlm import codec as c,page,loader
 from walshlm.queue import atomic
 from .adapt import FORMATS
 
 def test(arch):
     rng=np.random.default_rng(86427)
-    exe=Path('.local/build-'+arch+'/bin/walsh-linear')
+    exe=Path(os.getenv('LLAMA_BUILD','.local/build-'+arch))/'bin/walsh-linear'
     p=subprocess.Popen([str(exe),str(int(arch=='hip'))],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
     rows=[]
-    for mode in ('nv','w2','w4','pair','d4','d4x'):
+    for mode in FORMATS:
+        tag=mode.removesuffix('-rope')
+        base=mode.split('-')[0]
         for dim,m,batch in [(32,65536,32),(576,129,1),(1536,64,13),(2048,96,4),(8192,63,31)]:
-            n=m*dim//c.GROUP[mode]
-            bits={'nv':4,'w2':2,'w4':4,'pair':5,'d4':8,'d4x':9}[mode]
+            if mode.endswith('-rope'):m=((m+63)//64)*64
+            if tag in page.MODES and m*dim%1024:m=((m+31)//32)*32
+            n=m*dim//c.GROUP[base]
+            bits={'nv':4,'w2':2,'w4':4,'pair':5,'d4':8,'d4x':9}[base]
             ids=np.arange(n)%(127 if mode=='nv' else 256 if mode=='d4x' else 65536)
             rng.shuffle(ids)
-            q=rng.integers(1<<bits,size=(n,(c.BLOCK_BYTES[mode]-(1 if mode in ('nv','d4x') else 2))*8//bits))
+            q=rng.integers(1<<bits,size=(n,(c.BLOCK_BYTES[base]-(1 if mode in ('nv','d4x') else 2))*8//bits))
             q[:2]=np.array([0,(1<<bits)-1])[:,None]
-            blob=c.serialize(mode,float(np.float32(.00040327 if mode=='nv' else .0234891)),ids,q)
-            w=c.as_float(c.bf16(c.decode(mode,blob,(m,dim))))
+            scale=float(np.float32(.00040327 if mode=='nv' else .0234891))
+            if tag in page.MODES:
+                pops=np.arange(n//32)%33
+                ex=(np.arange(32)[None,:]<pops[:,None])*rng.integers(1,17,(n//32,32))
+                for row in ex:rng.shuffle(row)
+                ids=rng.integers(0,1<<page.WIDTH[pops])
+                blob=page.pack(base,scale,ids,q,ex)
+            else:blob=c.serialize(base,scale,ids,q)
+            w=c.as_float(c.bf16(loader.decode(tag,blob,(m,dim))))
+            if mode.endswith('-rope'):w=w.reshape(-1,2,32,dim).swapaxes(1,2).reshape(m,dim)
             if dim==32:x=np.eye(32,dtype='f')
             else:x=c.as_float(c.bf16(rng.standard_normal((batch,dim))))
             p.stdin.write(struct.pack('<4i',144+FORMATS.index(mode),dim,m,batch)+blob+x.tobytes())

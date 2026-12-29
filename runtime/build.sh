@@ -2,8 +2,8 @@
 # Run in the WalshLM root after python -m runtime.adapt .local/src/llama.cpp
 set -euo pipefail
 kind=$1
-tree=.local/src/llama.cpp
-build=.local/build-$kind
+tree=${LLAMA_TREE:-.local/src/llama.cpp}
+build=${LLAMA_BUILD:-.local/build-$kind}
 bin=$build/bin
 flags=()
 case "$kind" in

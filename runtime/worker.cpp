@@ -44,6 +44,14 @@ int main(int argc, char ** argv) {
     llama_model_params mp=llama_model_default_params();
     mp.n_gpu_layers=layers;
     mp.split_mode=LLAMA_SPLIT_MODE_LAYER;
+    // llama.cpp assigns the output layer a slot too. For 25 and 31 slots this
+    // boundary assigns exactly half the transformer blocks to each card.
+    std::vector<float> split(llama_max_devices(),0.0f);
+    if (layers > 0 && split.size() >= 2) {
+        split[0]=47.0f;
+        split[1]=53.0f;
+        mp.tensor_split=split.data();
+    }
     mp.check_tensors=check;
     llama_model * model=llama_model_load_from_file(argv[1],mp);
     if (!model) { return 3; }

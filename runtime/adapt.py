@@ -3,11 +3,11 @@ Run with python -m runtime.adapt on a clean, detached llama.cpp source tree.
 """
 from pathlib import Path
 import subprocess,sys,math
-from walshlm import codec
+from walshlm import codec,wide,page,loader
 
 UPSTREAM='e7cf044795a45a80a7882f2399a462ab7135e521'
-FORMATS=['w4','pair','w2','nv','d4','d4x']
-def name(m):return 'WALSH_'+m.upper()
+FORMATS=['w4','pair','w2','nv','d4','d4x']+list(loader.RANGED)+[m+'-rope' for m in page.MODES]
+def name(m):return 'WALSH_'+m.upper().replace('-','_')
 def tables():
     signed=[sum(int(x<0)<<i for i,x in enumerate(row)) for row in codec.MASK.reshape(512,16)]
     def emit(t,n,vals,fmt):
@@ -18,8 +18,9 @@ def tables():
     s+=emit('float','f8',list(codec.F8)+[0],lambda x:str(float(x))+'f')
     s+=emit('signed char','d4',codec.lattice(256).ravel(),lambda x:str(int(x)))
     s+=emit('signed char','d4x',codec.lattice(512).ravel(),lambda x:str(int(x)))
-    for m in FORMATS:
+    for m in FORMATS[:6]:
         if m!='nv':s+=emit('double','step_'+m,codec.STEPS[m]/math.sqrt(32),lambda x:repr(float(x)))
+    s+=emit('double','exp',[2.**(e/3.) for e in range(17)],lambda x:repr(float(x)))
     return s
 
 def patch(tree):
@@ -34,12 +35,12 @@ def patch(tree):
         path.write_text(t.replace(needle,new))
     def before(file,needle,new):
         sub(file,needle,new+needle)
-    def lines(fn):return ''.join(fn(name(m),i,codec.GROUP[m],codec.BLOCK_BYTES[m])+'\n' for i,m in enumerate(FORMATS,144))
+    def lines(fn):return ''.join(fn(name(m),i,codec.GROUP[m.split('-')[0]],codec.BLOCK_BYTES[m.split('-')[0]])+'\n' for i,m in enumerate(FORMATS,144))
     cases=lines(lambda n,*_:f'        case GGML_TYPE_{n}:')
     sub('ggml/include/ggml.h','        GGML_TYPE_COUNT   = 144,',
-        lines(lambda n,i,*_:f'        GGML_TYPE_{n} = {i},')+'        GGML_TYPE_COUNT = 150,')
+        lines(lambda n,i,*_:f'        GGML_TYPE_{n} = {i},')+'        GGML_TYPE_COUNT = 159,')
     before('ggml/include/ggml.h','    enum ggml_ftype {',
-       '    #define GGML_IS_WALSH(t) ((t) >= GGML_TYPE_WALSH_W4 && (t) <= GGML_TYPE_WALSH_D4X)\n\n')
+       '    #define GGML_IS_WALSH(t) ((t) >= GGML_TYPE_WALSH_W4 && (t) <= GGML_TYPE_WALSH_W2_PAGE_ROPE)\n\n')
     before('ggml/src/ggml.c','    [GGML_TYPE_NVFP4] = {',
         lines(lambda n,i,g,b:f'    [GGML_TYPE_{n}] = {{ .type_name = "{n.lower()}", .blck_size = {g}, .type_size = {b}, .is_quantized = true }},'))
     before('ggml/src/ggml.c','        case GGML_TYPE_NVFP4:\n',cases)

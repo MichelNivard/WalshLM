@@ -14,6 +14,14 @@ def order(shape, key, cfg):
         rows=rows.reshape(heads,2,-1).swapaxes(1,2).reshape(-1)
     return rows
 
+def logical_layout(mode,shape,key,cfg):
+    if mode.endswith('-page'):
+        if shape[0]*shape[1]%1024:raise ValueError('incomplete page')
+        if shape[1]%1024 and key.endswith(('q_proj.weight','k_proj.weight')):
+            if cfg['hidden_size']//cfg['num_attention_heads']!=64:raise ValueError('unexpected head dim')
+            return mode+'-rope',np.arange(shape[0])
+    return mode,order(shape,key,cfg)
+
 def export(tree,path,template,out):
     sys.path.insert(0,str(tree/'gguf-py'))
     import gguf
@@ -23,6 +31,7 @@ def export(tree,path,template,out):
         if Path(f).name!=f or sha(path/f)!=h:raise ValueError(f)
     if out.exists():raise FileExistsError(out)
     mode=meta['mode']
+    base=mode.split('-')[0]
     dtype=getattr(gguf.GGMLQuantizationType,name(mode))
     reader=gguf.GGUFReader(template)
     tmp=out.with_suffix('.partial')
@@ -56,8 +65,9 @@ def export(tree,path,template,out):
             data=src.get_tensor(k).numpy()
             gain=data[:4].view('<f4')
             if not (np.isfinite(gain[0]) and gain[0]>0):raise ValueError('gain')
-            raw=data[4:].reshape(shape[0],shape[1]//GROUP[mode]*BLOCK_BYTES[mode])
-            writer.add_tensor(t.name,raw[order(shape,k,cfg)],raw_dtype=dtype)
+            raw=data[4:].reshape(shape[0],shape[1]//GROUP[base]*BLOCK_BYTES[base])
+            storage,permutation=logical_layout(mode,shape,k,cfg)
+            writer.add_tensor(t.name,raw[permutation],raw_dtype=getattr(gguf.GGMLQuantizationType,name(storage)))
             writer.add_tensor(t.name.removesuffix('weight')+'scale',gain)
             total+=data.nbytes
         if total!=meta['projection_bytes']:raise ValueError('payload accounting')
@@ -69,8 +79,10 @@ def export(tree,path,template,out):
         saved={t.name:t for t in check.tensors}
         for n,k in projected.items():
             shape=meta['projections'][k]['shape']
-            if list(saved[n].shape[::-1])!=shape or saved[n].tensor_type!=dtype:raise ValueError('type')
-            inverse=np.argsort(order(shape,k,cfg))
+            storage,permutation=logical_layout(mode,shape,k,cfg)
+            expected=getattr(gguf.GGMLQuantizationType,name(storage))
+            if list(saved[n].shape[::-1])!=shape or saved[n].tensor_type!=expected:raise ValueError('type')
+            inverse=np.argsort(permutation)
             blob=saved[n.removesuffix('weight')+'scale'].data.tobytes()+saved[n].data[inverse].tobytes()
             if blob!=src.get_tensor(k).numpy().tobytes():raise ValueError('incorrect round trip')
     tmp.replace(out)

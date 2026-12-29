@@ -56,7 +56,8 @@ def packed(key,rid=None):
         dev=read(Path('results/dev/fitted')/key/(rid+'.json'))
         if dev['artifact']!=manifest['sha256']['packed.safetensors']:raise ValueError('dev artifact')
         if read(r.path/'complete.json')['result']['file_sha']!=dev['artifact']:raise ValueError('training artifact')
-        entry.update(treatment=treatment(r.cfg),seed=r.cfg['seed'])
+        if manifest['mode']!=r.cfg['mode']:raise ValueError('inconsistent mode')
+        entry.update(treatment=treatment(r.cfg),seed=r.cfg['seed'],keep=126 if r.cfg['mode']=='nv' else r.cfg['keep'])
     elif manifest['mode']!='nv' or manifest['sha256']['packed.safetensors']!=read(Path('results/dev/initial')/key/'nv.json')['artifact']:
         raise ValueError('original NVFP4')
     hashes=dict(manifest['sha256'],**{'walshlm.json':sha(folder/'walshlm.json')})
@@ -66,11 +67,14 @@ def packed(key,rid=None):
     return entry
 
 def freeze(key):
+    from scripts.candidates import signature,rate as rate_of
     if key not in KEYS:raise ValueError('checkpoint')
     decision=Path('results/choices')/(key+'.json')
     d=read(decision)
     seeds=[1729,3253,5051] if '135M' in key else [1729,3253]
     if d['seeds']!=seeds or d['release_seed']!=1729 or d['checkpoint']!=key:raise ValueError('seed policy')
+    if d['split']!='development' or d['policy']!=sha('PROTOCOL.md'):raise ValueError('selection policy')
+    registry=read(Path('results/registry.json'))
     entries={'bf16':source(key),'original':packed(key)}
     spec=read(Path('results')/('source-'+key+'.json'))
     limits=dict(zip(RATES,spec['budget_bytes'],strict=True))
@@ -79,10 +83,28 @@ def freeze(key):
         ids=rec['runs']
         if set(ids)!=set(map(str,seeds)):raise ValueError('stability evidence')
         entry=packed(key,ids['1729'])
+        sig=rec['signature']
+        if ident(sig)!=rec['signature_id'] or entry['projection_bytes']!=rec['projection_bytes']:
+            raise ValueError('decision mismatch')
+        if entry['mode']=='nv' and entry['projection_bytes']!=limits['4.5']:raise ValueError('NVFP4 size')
+        if entry['mode']!='nv':
+            r=label.removeprefix('nll-')
+            if r not in RATES or rate_of(sig)!=r or entry['projection_bytes']>limits[r]:raise ValueError('rate')
+            if label in RATES:
+                choice=d['selection'][r]
+                if key.endswith('Instruct'):
+                    if sig['prose']:raise ValueError('missing chat calibration')
+                    choice=choice['dialogue']
+                if choice['selected']!=rec['signature_id']:raise ValueError('changed winner')
         for seed in seeds:
             rid=ids[str(seed)]
             if rid in read(Path('results/superseded.json')):raise ValueError('superseded')
-            ref=read(Path('results/registry.json'))[rid]
+            ref=registry[rid]
+            if ref['superseded'] or signature(ref['config'])!=sig:raise ValueError('replicate signature')
+            trial=d['replicates'][rec['signature_id']]['trials'][str(seed)]
+            report=Path('results/dev/fitted')/key/(rid+'.json')
+            if (trial['run']!=rid or trial['artifact']!=ref['artifact_sha256'] or sha(report)!=ref['eval_sha256']
+                or trial['total']!=read(report)['total']):raise ValueError('stability evidence mismatch')
             if (ref['config']['key']!=key or ref['config']['seed']!=seed or ref['config']['mode']!=entry['mode']
                 or treatment(ref['config'])!=dict(entry['treatment'],seed=seed)):raise ValueError('stability configuration')
         entries[label]=entry
@@ -93,6 +115,11 @@ def freeze(key):
         if control['mode']!='nv' or control['treatment']!=chosen['treatment']:raise ValueError('unmatched control')
     for label in ('matched','strongest'):
         if entries[label]['mode']!='nv':raise ValueError('missing comparator')
+    if d['methods']['strongest']['signature_id']!=d['selection']['nv']['selected']:raise ValueError('strongest')
+    for label,rec in d['methods'].items():
+        if entries[label]['mode']=='nv':continue
+        ctrl=entries[rec['match']]
+        if ctrl['mode']!='nv' or ctrl['treatment']!=entries[label]['treatment']:raise ValueError('unmatched fit')
     splits=sorted((Path('.local/splits')/key).glob('test-*.json'))
     if len(splits)!=2:raise ValueError('incomplete locked splits')
     return dict(decision=sha(decision),methods=entries,
