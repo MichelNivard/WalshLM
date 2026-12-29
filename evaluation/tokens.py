@@ -9,7 +9,7 @@ from transformers import AutoModelForCausalLM,AutoTokenizer
 from walshlm.queue import atomic,read,sha,ident,canon
 from walshlm.metrics import summarize,paired
 from walshlm.dev import grouped,batchify
-from walshlm import data,model
+from walshlm import data,loader as model
 from .freeze import gate,KEYS
 
 def wiki(key):
@@ -176,7 +176,7 @@ def run(key,label,name='main',backend='decoded'):
     records=panel(key,name)
     chat=key.endswith('Instruct') and name=='main'
     code={p:sha(p) for p in ['evaluation/tokens.py','walshlm/dev.py','walshlm/metrics.py',
-                            'walshlm/model.py','walshlm/codec.py','walshlm/data.py']}
+                            'walshlm/model.py','walshlm/codec.py','walshlm/loader.py','walshlm/wide.py','walshlm/page.py','walshlm/variable.py','walshlm/data.py']}
     spec=dict(freeze=freeze,checkpoint=key,split=name,input=inputs_digest(records),code=code,torch=str(torch.__version__))
     cache=Path('.local/quality')/key/ident(spec)
     master=label=='bf16' and backend=='decoded'

@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile,shutil
 import torch,numpy as np
 from transformers import LlamaConfig,LlamaForCausalLM
-from . import codec,model
+from . import codec,model,loader,page
 from .queue import sha
 
 @torch.inference_mode()
@@ -20,19 +20,27 @@ def run():
         original=LlamaForCausalLM(config).bfloat16().eval()
         original.save_pretrained(src,safe_serialization=True,max_shard_size='64KB')
         if not (src/'model.safetensors.index.json').exists():raise ValueError('sharding fixture')
-        formats=['nv','w2','pair','w4','d4','d4x']
+        formats=['nv','w2','pair','w4','d4','d4x']+list(loader.RANGED)
         for mode in formats:
             def project(k,w):
                 weights=w.float().numpy()
                 ids=None if mode=='nv' else rng.integers(0,256 if mode=='d4x' else 65536,w.numel()//32)
-                return codec.encode(mode,weights,ids)
+                base=mode.split('-')[0]
+                if mode in page.MODES:
+                    ext=rng.integers(0,4,(w.numel()//1024,32))
+                    ids=rng.integers(0,1<<page.WIDTH[(ext>0).sum(1)])
+                    scale=float(np.float32(np.sqrt(np.mean(weights**2))))
+                    data=weights.reshape(-1,32)/np.exp2(ext.reshape(-1,1)/3.)
+                    q=codec.symbols(base,data,ids.ravel(),scale)
+                    return page.pack(base,scale,ids,q,ext)
+                return codec.encode(base,weights,ids)
             model.export(src,tmp/mode,mode,project,{'kind':'fixture'})
         del original
         shutil.rmtree(src)
         x=torch.tensor([[1,17,84,21,6,9,40,43]])
         for mode in formats:
-            dense=model.load(tmp/mode,'decoded','cpu')
-            packed=model.load(tmp/mode,'cpu-reference','cpu')
+            dense=loader.load(tmp/mode,'decoded','cpu')
+            packed=loader.load(tmp/mode,'cpu-reference','cpu')
             if sum(hasattr(v,'payload') for v in packed.modules())!=14:raise ValueError('projection count')
             logits=packed(x,use_cache=False).logits
             torch.testing.assert_close(logits,dense(x,use_cache=False).logits,atol=0.,rtol=0.)
@@ -45,10 +53,10 @@ def run():
             print(mode,'pass',sha(tmp/mode/'packed.safetensors')[:12],flush=True)
         invalid=tmp/'pair'/'packed.safetensors'
         with invalid.open('ab') as f:f.write(b'?')
-        try:model.load(tmp/'pair','cpu-reference','cpu')
+        try:loader.load(tmp/'pair','cpu-reference','cpu')
         except ValueError as exc:
             if 'integrity' not in str(exc):raise
         else:raise ValueError('corruption was accepted')
-        print('6 formats, 84 projections, cached and full forwards, generation and corruption checks passed')
+        print('12 formats, 168 projections, cached and full forwards, generation and corruption checks passed')
 
 if __name__=='__main__':run()

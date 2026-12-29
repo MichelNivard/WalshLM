@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import gc,sys,time
 import torch,numpy as np
 from transformers import AutoModelForCausalLM,AutoTokenizer
-from walshlm import dev,model
+from walshlm import dev,loader as model
 from walshlm.queue import read,sha,atomic,ident
 from walshlm.data import development
 from walshlm.metrics import summarize
@@ -55,7 +55,7 @@ def score(key,root,device,fixture=False):
     scores={g:float(np.mean([r['success'] for r in gen if r['family']==g])) for g in sorted({r['family'] for r in gen})}
     rank=float(np.mean(list(scores.values()) if scores else [d['nll'] for d in domains.values()]))
     result=dict(key=key,method=root.name,split='development',backend='decoded',artifact=sha(root/'packed.safetensors'),
-        code=sha(dev.__file__),offload_code=sha(__file__),data=sha(next((Path('.local/splits')/key).glob('dev-*.json'))),
+        code=sha(dev.__file__),offload_code=sha(__file__),loader_code=sha(model.__file__),data=sha(next((Path('.local/splits')/key).glob('dev-*.json'))),
         total=total,domains=domains,generated_scores=scores,primary=rank,items=rows,generation=gen,
         peak_allocated=torch.cuda.max_memory_allocated() if device!='cpu' else None,seconds=time.monotonic()-start)
     if fixture:

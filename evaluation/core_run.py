@@ -124,7 +124,7 @@ def run(key,label):
     spec=dict(key=key,method=label,freeze=freeze,torch=str(torch.__version__),batch_size=16,
               choice_batch_tokens=4096,context=core.LIMIT,eos=tok.eos_token_id,
               code={f:sha(f) for f in ('evaluation/core_run.py','evaluation/core.py','evaluation/inference.py',
-                'evaluation/tokens.py','walshlm/model.py','walshlm/codec.py','evaluation/preflight.py')})
+                'evaluation/tokens.py','walshlm/model.py','walshlm/codec.py','walshlm/loader.py','walshlm/wide.py','walshlm/page.py','walshlm/variable.py','evaluation/preflight.py')})
     cache=Path('.local/core')/key/ident(spec)
     dest=Path('results/core')/key/label
     engine=loaded(key,folder,entry['kind'],'decoded','cuda')

@@ -38,3 +38,24 @@ Use the reference operation order for conformance. Round the result to FP32 and 
 `packed.safetensors` contains all projections, the BF16 token embedding, and all unchanged BF16 norms. The output head shares the embedding. The loader reestablishes tying and checks pointer equality. The JSON manifest lists the mode, shapes, payload and file sizes, source provenance, and file hashes. GGUF stores the scalar gains as separate F32 tensors. Its Q and K row order follows the pinned converter, and the norm values are widened to F32. Count GGUF metadata and alignment on disk. A stock loader lacks the experimental types.
 
 For a uniform layout with group size g and width b bytes the charged size is the sum of `4 + rows * ceil(columns/g) * b` over projection matrices. In the mixed-rate ablation a single tag byte precedes each complete projection in sorted order. Tags 0, 1 and 2 mean w2, pair and w4 respectively. The binary in that experiment stores projections only. The original matrix names and shapes determine the record boundaries. To compare whole models, also charge the uncompressed unique tensors. Do not equate any nominal projection rate with bits per unique model parameter or measured GPU allocation.
+
+## Range treatments
+
+Each of w4, pair and w2 can carry a suffix. Both formats keep the four-byte matrix multiplier and the same number of coefficient bytes. The base mode alone never implies a range extension. The manifest selects the decoder explicitly.
+
+### Fixed selector with wider range
+
+With `-wide` the bytes and sign rules are unchanged. Compute the normal slot s. For s = 15 multiply the normal spacing by `2**(max(0, floor(left/16)-3)/3)`, where left is the high selector byte. All 15 other slots are unchanged. This partitions the last slot into 1,024 selectors with the old spacing and 256 selectors for each of 12 new spacings.
+
+### Dynamic allocation within a page
+
+With `-page`, group adjacent blocks in row-major order into pages of 32 blocks, each block representing 32 weights. All study matrices have an integral page count. A page may cross a row boundary. Decode in the original order before any row permutation. This experimental format requires an integral number of pages.
+
+The first 64 bytes of each page hold a bit stream, least significant bit first. The remaining bytes concatenate the 32 coefficient arrays using the base layout without selectors. Page sizes are 576, 384 and 320 bytes at 4.5, 3 and 2.5 bits. The directory costs zero bytes. Seek to `4 + page_index * page_bytes` relative to the start of the projection.
+
+* If bit 0 is clear, read one 15-bit selector and 31 normal 16-bit selectors. All exponents are zero.
+* Otherwise read a 32-bit bitmap in group order. Its population n must be positive. Let `q, r = divmod(479 - 4*n, 32)`. Read the first r selectors with q+1 bits, then the remaining selectors with q bits. Zero-extend each to 16 bits.
+* Read n four-bit values in group order for marked groups. The range exponent is the stored value plus one. Unmarked groups use exponent zero. This consumes exactly 512 bits including the marker, bitmap and exponent values.
+* Reconstruct with the original spacing multiplied by `2**(exponent/3)`. The sign and coefficient rules remain unchanged.
+
+Neither format stores corpus statistics, the search index or a model-specific table. The width checks and a second independent bit reader are in tests/test_page.py. The Triton implementation extracts the population and rank directly in the kernel. Keep compute overhead and memory use separate from the byte calculation.

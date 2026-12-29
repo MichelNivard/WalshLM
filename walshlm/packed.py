@@ -3,7 +3,7 @@ import math, struct
 import numpy as np
 import torch
 from torch import nn
-from . import codec
+from . import codec,wide,page,loader
 try:
     import triton
     import triton.language as tl
@@ -22,6 +22,41 @@ if triton is not None:
         return z
 
     @triton.jit
+    def _ones(v):
+        v=v.to(tl.uint32)
+        v=v-((v>>1)&0x55555555)
+        v=(v&0x33333333)+((v>>2)&0x33333333)
+        v=(v+(v>>4))&0x0f0f0f0f
+        return (((v*0x01010101).to(tl.uint32))>>24).to(tl.int32)
+
+    @triton.jit
+    def _header(P,off,valid,W:tl.constexpr):
+        group=off//W
+        start=(group//32)*(32*W)
+        j=group&31
+        flag=tl.load(P+start,valid,0).to(tl.uint32)
+        bits=(flag>>1)
+        for k in tl.static_range(1,5):
+            bits=bits|(tl.load(P+start+k,valid,0).to(tl.uint32)<<(8*k-1))
+        bits=tl.where((flag&1)!=0,bits,0).to(tl.uint32)
+        n=_ones(bits)
+        r=479-4*n
+        width=tl.where(n>0,(r>>5)+(j<(r&31)).to(tl.int32),16-(j==0).to(tl.int32))
+        pos=tl.where(n>0,33+j*(r>>5)+tl.minimum(j,r&31),tl.maximum(1,j*16))
+        addr=start+pos//8
+        # The third byte may be the first coefficient byte, masked off below.
+        q=tl.load(P+addr,valid,0).to(tl.int32)
+        q=q|(tl.load(P+addr+1,valid,0).to(tl.int32)<<8)
+        q=q|(tl.load(P+addr+2,valid,0).to(tl.int32)<<16)
+        sel=(q>>(pos&7))&((1<<width)-1)
+        before=_ones(bits&((j.to(tl.uint32)*0+1<<j)-1))
+        epos=512-4*(n-before)
+        mark=((bits>>j)&1)!=0
+        exponent=tl.load(P+start+epos//8,valid&mark,0).to(tl.int32)
+        e=tl.where(mark,((exponent>>(epos&7))&15)+1,0)
+        return sel&255,sel>>8,e,start+64+j*(W-2)-2
+
+    @triton.jit
     def _block(P,Scale,Mask,Book,off,valid,MODE:tl.constexpr,R:tl.constexpr):
         k=tl.arange(0,32)
         if MODE==0:
@@ -32,19 +67,27 @@ if triton is not None:
             f=tl.load(Book+(q&7))*tl.load(Scale+s)
             return tl.where((q&8)==0,f,-f).to(tl.bfloat16)
         else:
-            lo=tl.load(P+off,valid,0).to(tl.int32)
-            if MODE==5:
-                hi=(lo*157+53)&255
-                slot=lo&15
+            BASE:tl.constexpr=MODE-9 if MODE>=10 else (MODE-6 if MODE>=7 else MODE)
+            if MODE>=10:
+                W:tl.constexpr=18 if BASE==1 else (12 if BASE==2 else 10)
+                lo,hi,e,off=_header(P,off,valid,W)
+                slot=((hi+lo)&15)+e*16
             else:
-                hi=tl.load(P+off+1,valid,0).to(tl.int32)
-                slot=(hi+lo)&15
+                lo=tl.load(P+off,valid,0).to(tl.int32)
+                if MODE==5:
+                    hi=(lo*157+53)&255
+                    slot=lo&15
+                else:
+                    hi=tl.load(P+off+1,valid,0).to(tl.int32)
+                    slot=(hi+lo)&15
+                    if MODE>=7:
+                        slot+=tl.where(slot==15,tl.maximum(0,(hi>>4)-3),0)
             m=tl.where(k[None,:]<16,hi[:,None],lo[:,None]+256)
             sign=tl.load(Mask+m*16+(k[None,:]&15)).to(tl.float32)
-            if MODE==1:
+            if BASE==1:
                 val=tl.load(P+off[:,None]+2+k[None,:]//2,valid[:,None],0).to(tl.int32)
                 z=((val>>((k[None,:]&1)*4))&15).to(tl.float32)-7.5
-            elif MODE==2:
+            elif BASE==2:
                 bit=(k&15)*5
                 addr=off[:,None]+2+bit[None,:]//8
                 low=tl.load(P+addr,valid[:,None],0).to(tl.int32)
@@ -52,7 +95,7 @@ if triton is not None:
                 q=((low+(high<<8))>>(bit[None,:]%8))&31
                 f=tl.where(k[None,:]<16,(q&7)//3,(q&7)%3).to(tl.float32)+.5
                 z=tl.where((q&tl.where(k[None,:]<16,8,16))==0,f,-f)
-            elif MODE==3:
+            elif BASE==3:
                 val=tl.load(P+off[:,None]+2+k[None,:]//4,valid[:,None],0).to(tl.int32)
                 z=((val>>((k[None,:]&3)*2))&3).to(tl.float32)-1.5
             else:
@@ -102,8 +145,10 @@ class PackedLinear(nn.Module):
         self.mode=mode
         self.version=version
         self.out_features,self.in_features=shape
-        self.tag=['nv','w4','pair','w2','d4','d4x'].index(mode)
-        self.width=codec.BLOCK_BYTES[mode]*(2 if mode=='nv' else 1)
+        tags=('nv','w4','pair','w2','d4','d4x',None)+loader.RANGED
+        self.tag=tags.index(mode)
+        base=mode.split('-')[0]
+        self.width=codec.BLOCK_BYTES[base]*(2 if mode=='nv' else 1)
         if mode=='nv' and self.in_features%32>0 and self.in_features%32<=16:
             r=np.frombuffer(blob,'u1',offset=4).reshape(shape[0],-1)
             blob=blob[:4]+np.pad(r,((0,0),(0,9))).tobytes()
@@ -115,7 +160,12 @@ class PackedLinear(nn.Module):
         if mode=='nv' and np.any(raw[::9]>126): raise ValueError('bad index')
         self.register_buffer('payload',torch.from_numpy(raw))
         self.register_buffer('gain',torch.tensor(scale,dtype=torch.float32))
-        scales=codec.F8*scale if mode=='nv' else codec.STEPS[mode]*scale/math.sqrt(32)
+        if mode in page.MODES:
+            if len(raw)%(32*self.width):raise ValueError('incomplete page')
+            exponent=np.exp2(np.arange(17,dtype='d')/3.)
+            scales=(exponent[:,None]*codec.STEPS[base][None,:]).flatten()*scale/math.sqrt(32)
+        elif mode.endswith('-wide'):scales=wide.spacings(base)*scale/math.sqrt(32)
+        else:scales=codec.F8*scale if mode=='nv' else codec.STEPS[mode]*scale/math.sqrt(32)
         book=codec.lattice(256 if mode=='d4' else 512) if mode in ('d4','d4x') else codec.F4
         self.register_buffer('steps',torch.tensor(scales,dtype=torch.float32 if mode=='nv' else torch.float64),persistent=False)
         self.register_buffer('mask',torch.tensor(codec.MASK,dtype=torch.int8),persistent=False)
@@ -129,7 +179,7 @@ class PackedLinear(nn.Module):
             raise ValueError('expected colocated BF16 inputs')
         if not x.is_cuda:
             b=struct.pack('<f',self.gain.item())+self.payload.numpy().tobytes()
-            w=codec.decode(self.mode,b).reshape(self.out_features,-1)[:,:k]
+            w=loader.decode(self.mode,b).reshape(self.out_features,-1)[:,:k]
             return torch.nn.functional.linear(x,torch.tensor(w,dtype=torch.bfloat16))
         if triton is None:raise RuntimeError('the GPU backend requires Triton')
         if self.steps.dtype!=(torch.float32 if self.mode=='nv' else torch.float64): raise ValueError('step precision changed')

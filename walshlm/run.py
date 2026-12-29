@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,sys
 import torch
 from transformers import AutoTokenizer,GenerationConfig
-from .model import load
+from .loader import load
 
 @torch.inference_mode()
 def respond(model,tok,inputs,max_tokens):

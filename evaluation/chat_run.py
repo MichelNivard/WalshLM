@@ -91,7 +91,7 @@ def answers(engine,tok,device,root,name,rows,seed,batch_size=16):
 
 def spec(key,label,freeze):
     code={p:sha(p) for p in ['evaluation/chat_run.py','evaluation/auxiliary.py','evaluation/core_run.py',
-              'evaluation/inference.py','evaluation/tokens.py','walshlm/model.py','walshlm/codec.py']}
+              'evaluation/inference.py','evaluation/tokens.py','walshlm/model.py','walshlm/codec.py','walshlm/loader.py','walshlm/wide.py','walshlm/page.py','walshlm/variable.py']}
     return dict(freeze=freeze,key=key,method=label,code=code,config=sha('configs/chat-eval.json'),batch_size=16)
 
 def location(spec):
