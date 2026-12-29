@@ -68,13 +68,33 @@ def analyze(key):
     atomic(Path('results')/('trajectory-'+key+'.json'),report)
     return report
 
+def capacity(n):
+    import os,time
+    gpu=os.environ.get('ROCR_VISIBLE_DEVICES','')
+    if gpu not in ('0','1'):raise ValueError('select a single study GPU')
+    root=Path('/sys/class/drm')/('card'+str(int(gpu)+1))/'device'
+    needed=(13 if n==64 else 8)*2**30
+    while int((root/'mem_info_vram_total').read_text())-int((root/'mem_info_vram_used').read_text())<needed:
+        if Path('.local/STOP').exists():raise RuntimeError('stop requested')
+        print('waiting for free memory',n,flush=True)
+        time.sleep(20)
+
 def execute(key):
     from scripts.recheck import process
     while True:
         r=analyze(key)
         if not r['cross_complete']:raise ValueError('finish the 64 cells first')
         if not r['pending']:break
-        for j,c in r['pending']:process(key,'extend',j,c)
+        for j,c in r['pending']:
+            n=max(c['a'],c['b'])
+            capacity(n)
+            if n==64:
+                rid=process(key,'extension-probe',j,dict(c,depth=1))
+                state=read(Path('.local/runs')/rid/'u-00000000.json')['metrics']
+                if state['input_tokens']!=524288:raise ValueError('extension coverage')
+                print('64x peak bytes',state['peak'],rid,flush=True)
+                capacity(n)
+            process(key,'extend',j,c)
 
 if __name__=='__main__':
     for key in sys.argv[1:]:
