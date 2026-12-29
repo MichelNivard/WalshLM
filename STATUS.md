@@ -24,3 +24,9 @@ Check local processes and logs in the ignored .local directory before resuming d
 Run `.venv/bin/python -m walshlm.queue status` for current IDs and `.venv/bin/python -m walshlm.queue resume ID` with the original device visibility. Use `verify ID` to rehash the finished manifest and its units. The interruption, restart and corruption tests passed via `.venv/bin/python -m unittest discover -s tests -v`. The first test exposed a duplicate timestamp in event serialization. This was fixed before any research job started.
 
 The public [project](https://github.com/MichelNivard/WalshLM) was initialized at 4bf33f0. It is not a tagged release.
+
+## Small-model engineering
+
+* Both 135M SeedLM control searches finished. The rehashed manifests, payload sizes and times are in results/seedlm-fit.json. Quality remains pending.
+* The portable decoder and encoder matched the pilot on 21 matrix checks, covering 9,953,280 weights (results/codec-parity.json). Test command `PYTHONPATH=. .venv-pilot/bin/python scripts/parity.py`. This is a sample, not the entire new fit.
+* The native 135M Instruct tokenizer fixture passed explicit and implicit system, assistant start, end and next-token alignment checks. Repeat with the larger tokenizer when available. Predefined 96 generated chat development cases in walshlm/chat.py.

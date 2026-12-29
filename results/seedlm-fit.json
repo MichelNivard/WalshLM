@@ -1,0 +1,22 @@
+[
+  {
+    "checkpoint": "SmolLM2-135M-Instruct",
+    "id": "01b5dec84634116cea886f6aef60401af55401127686a6e76115f8013b6f4782",
+    "manifest": "6fe45c30b64c74b9ee85a7d30195b2e7825305e3ceeacefcd64a7195452e9b33",
+    "seconds": 30.876462697982788,
+    "groups": 13271040,
+    "packed_bytes": 53084160,
+    "shards": 300,
+    "sse": 144974.2419018585
+  },
+  {
+    "checkpoint": "SmolLM2-135M",
+    "id": "3797dca4c35dd1db682b88741d687dd46c5d1467490ae613bd20db0b75c10421",
+    "manifest": "0e82f2a1512a99a92c772770a9e47e94a41818c52cb13b415d09994f67fd84ed",
+    "seconds": 31.371413946151733,
+    "groups": 13271040,
+    "packed_bytes": 53084160,
+    "shards": 300,
+    "sse": 144201.22755691438
+  }
+]
