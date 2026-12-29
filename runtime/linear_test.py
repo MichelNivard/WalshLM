@@ -48,5 +48,6 @@ def test(arch):
             if not (rel<=.01 and (bad==0 or bad is None)):raise RuntimeError('linear check')
     p.stdin.close()
     if p.wait()!=0:raise RuntimeError('worker failure')
-    atomic(Path('results')/f'ggml-linear-{arch}.json',rows)
+    label=arch+('-selected' if '--selected' in sys.argv else '')
+    atomic(Path('results')/f'ggml-linear-{label}.json',rows)
 if __name__=='__main__':test(sys.argv[1])
