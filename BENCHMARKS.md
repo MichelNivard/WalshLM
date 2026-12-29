@@ -4,8 +4,6 @@ Each model sees the same reference history as its checkpoint’s BF16 teacher an
 
 All rows use the frozen artifacts decoded to BF16. File bits count the complete Safetensors file per unique parameter. Projection bits include the matrix gains. The [format description](FORMAT.md) gives exact payload sizes. Apparent equality after rounding can hide a small size difference.
 
-**Partial results.** This snapshot includes only comparisons completed at all four checkpoints through 2.5 bits. Additional runs and paired intervals are pending.
-
 Each letter denotes one matched NVFP4 treatment within a checkpoint. ★ identifies the validation-selected NVFP4 treatment when present. An NLL row is the Instruct alternative selected for assistant loss alone. Exact duplicate labels share a row.
 
 ## 1.7B Base
@@ -35,6 +33,9 @@ Each letter denotes one matched NVFP4 treatment within a checkpoint. ★ identif
 | [NVFP4 fit B ★](results/quality/SmolLM2-1.7B-Instruct/decoded/main/matched-3.json) | — | 4.5000 | 5.1772 | 2.44465 | 92.42% | 74.44% |
 | [pair-page](results/quality/SmolLM2-1.7B-Instruct/decoded/main/3.json) | B | 3.0000 | 3.7655 | 2.55389 | 88.68% | 73.45% |
 | [w2-wide](results/quality/SmolLM2-1.7B-Instruct/decoded/main/2.5.json) | B | 2.5000 | 3.2950 | 2.92126 | 82.18% | 70.70% |
+| [NVFP4 fit C](results/quality/SmolLM2-1.7B-Instruct/decoded/main/matched-nll-4.5.json) | — | 4.5000 | 5.1772 | 2.44923 | 92.21% | 74.45% |
+| [pair-wide (NLL)](results/quality/SmolLM2-1.7B-Instruct/decoded/main/nll-3.json) | B | 3.0000 | 3.7655 | 2.55432 | 88.56% | 73.45% |
+| [w4-wide (NLL)](results/quality/SmolLM2-1.7B-Instruct/decoded/main/nll-4.5.json) | C | 4.5000 | 5.1772 | 2.38257 | 96.14% | 75.07% |
 
 ## 135M Base
 
@@ -64,6 +65,12 @@ Each letter denotes one matched NVFP4 treatment within a checkpoint. ★ identif
 | [pair-page](results/quality/SmolLM2-135M-Instruct/decoded/main/3.json) | B | 3.0001 | 5.7413 | 4.26415 | 82.76% | 64.16% |
 | [NVFP4 fit C](results/quality/SmolLM2-135M-Instruct/decoded/main/matched-2.5.json) | — | 4.5001 | 6.9252 | 3.97510 | 86.76% | 65.52% |
 | [w2](results/quality/SmolLM2-135M-Instruct/decoded/main/2.5.json) | C | 2.5001 | 5.3467 | 5.67850 | 72.04% | 58.73% |
+| [Selected NVFP4 ★](results/quality/SmolLM2-135M-Instruct/decoded/main/strongest.json) | — | 4.5001 | 6.9252 | 3.90368 | 88.16% | 65.97% |
+| [NVFP4 fit D](results/quality/SmolLM2-135M-Instruct/decoded/main/matched-nll-3.json) | — | 4.5001 | 6.9252 | 3.87632 | 88.73% | 66.15% |
+| [NVFP4 fit E](results/quality/SmolLM2-135M-Instruct/decoded/main/matched-nll-4.5.json) | — | 4.5001 | 6.9252 | 3.88600 | 88.57% | 66.03% |
+| [w2 (NLL)](results/quality/SmolLM2-135M-Instruct/decoded/main/nll-2.5.json) | E | 2.5001 | 5.3467 | 5.37566 | 73.81% | 59.67% |
+| [pair (NLL)](results/quality/SmolLM2-135M-Instruct/decoded/main/nll-3.json) | D | 3.0001 | 5.7413 | 4.27053 | 82.75% | 64.05% |
+| [w4 (NLL)](results/quality/SmolLM2-135M-Instruct/decoded/main/nll-4.5.json) | E | 4.5001 | 6.9252 | 3.70025 | 93.86% | 67.02% |
 
 ## Verify the numbers
 
@@ -71,6 +78,18 @@ The [study lock](configs/locked.json) commits the split checksums, selections an
 
 ~~~bash
 python3 -m scripts.audit_lock
-python3 -m scripts.token_audit --partial
-python3 -m scripts.scoreboard --verify --through 2.5
+python3 -m scripts.token_audit
+python3 -m scripts.scoreboard --verify --through complete
 ~~~
+
+See the [intervals](results/quality-comparisons.csv), [absolute scores](results/quality-main.csv) and [domain, context and secondary panels](results/quality-breakdown.csv). Intervals use 20,000 paired resamples of documents or conversations. The [repeat table](results/calibration-repeats.csv) measures sensitivity to calibration draws separately.
+
+Run `OPENBLAS_NUM_THREADS=1 python3 -m scripts.replay_intervals tokens` with NumPy to repeat every token interval from the public item statistics.
+
+## When the top choice changes
+
+![1.7B prediction changes and three token measures](figures/prediction-changes-1.7B.svg)
+
+![135M prediction changes and three token measures](figures/prediction-changes-135M.svg)
+
+The [counts](results/prediction-changes.csv) separate missed predictions, recovered errors and disagreements that leave both models wrong. The [subset table](results/prediction-subsets.csv) also gives the three metrics by source, teacher confidence, entropy, token position and teacher correctness.

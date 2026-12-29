@@ -100,7 +100,14 @@ def page(through):
     if through=='complete':
         lines+=['See the [intervals](results/quality-comparisons.csv), [absolute scores](results/quality-main.csv) '
                 'and [domain, context and secondary panels](results/quality-breakdown.csv). Intervals use 20,000 paired resamples '
-                'of documents or conversations. The [repeat table](results/calibration-repeats.csv) measures sensitivity to calibration draws separately.','']
+                'of documents or conversations. The [repeat table](results/calibration-repeats.csv) measures sensitivity to calibration draws separately.','',
+                'Run `OPENBLAS_NUM_THREADS=1 python3 -m scripts.replay_intervals tokens` with NumPy to repeat every token interval from the public item statistics.','',
+                '## When the top choice changes','',
+                '![1.7B prediction changes and three token measures](figures/prediction-changes-1.7B.svg)','',
+                '![135M prediction changes and three token measures](figures/prediction-changes-135M.svg)','',
+                'The [counts](results/prediction-changes.csv) separate missed predictions, recovered errors and disagreements '
+                'that leave both models wrong. The [subset table](results/prediction-subsets.csv) also gives the three '
+                'metrics by source, teacher confidence, entropy, token position and teacher correctness.','']
     return '\n'.join(lines)
 
 if __name__=='__main__':

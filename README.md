@@ -1,12 +1,20 @@
 # WalshLM
 
-WalshLM studies how much of SmolLM2's behavior survives when each projection matrix uses 4.5, 3 or 2.5 bits per weight. The four independent tracks cover Base and Instruct at 135M and 1.7B. All seven projections in every transformer block are fitted. Embeddings, the tied output head and normalization stay in BF16. The model choices are frozen. Benchmarking is in progress. See the [locked token scores](BENCHMARKS.md), [study lock](configs/locked.json) and [storage measurements](results/storage.csv). The public models are pending.
+WalshLM studies how much of SmolLM2's behavior survives when each projection matrix uses 4.5, 3 or 2.5 bits per weight. The four independent tracks cover Base and Instruct at 135M and 1.7B. All seven projections in every transformer block are fitted. Embeddings, the tied output head and normalization stay in BF16. The model choices and common-prefix comparisons are complete. Full task evaluation is in progress. See the [locked token scores](BENCHMARKS.md), [study lock](configs/locked.json) and [storage measurements](results/storage.csv). The public models are pending.
 
 [Protocol](PROTOCOL.md) · [Study commands](REPRODUCE.md) · [Work log](STATUS.md) · [Research rounds](ROUNDS.md) · [Decisions](DECISIONS.md) · [Related work](RELATED.md) · [Format](FORMAT.md) · [GGML integration](runtime/README.md)
 
+## Held-out token prediction
+
+The 4.5-bit choices improved all three token measures over original and matched NVFP4 at every checkpoint. The 3-bit and 2.5-bit models used fewer bytes and had lower accuracy. In the 1.7B pair, moving from 4.5 to 3 bits saved 302 MB per Safetensors file. The next step to 2.5 bits saved a further 101 MB. These are decimal file sizes. Resident memory and generation speed require separate measurements.
+
+![Changes in top predictions for both 1.7B checkpoints](figures/prediction-changes-1.7B.svg)
+
+See the [full benchmark page](BENCHMARKS.md) for all four checkpoints, comparison letters, uncertainty intervals and public checks. Each prediction uses a reference history. Instruct scores cover only assistant content. Neither task success nor the quality of an entire generated response follows from these numbers.
+
 ## Final model selection
 
-The table gives model formats, before measuring their performance on the held-out benchmarks. The names specify how 32-weight groups encode a scale. Fixed uses the pilot selector range. Wide extends the range within the selector. Page redistributes selector and scale bits within 32 consecutive groups.
+The table gives model formats chosen before scoring the held-out benchmarks. The names specify how 32-weight groups encode a scale. Fixed uses the pilot selector range. Wide extends the range within the selector. Page redistributes selector and scale bits within 32 consecutive groups.
 
 | Checkpoint | 4.5 bits | 3 bits | 2.5 bits |
 | --- | --- | --- | --- |

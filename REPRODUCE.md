@@ -228,3 +228,19 @@ The locked controller sets TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL to 1 only for
 Deployment case records include the attention policy used by the launcher. Set `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1` before starting Python if running the deployment measurement, quality or verification commands on their own. The performance table checks for a common attention policy, source code and model hash. The ggml path uses its own attention implementation.
 
 For the private timing-cache checks of the development measurements, use the [freeze revision](https://github.com/MichelNivard/WalshLM/tree/85bf53322101f774444c2ddbfc5b6e63570964ed). All four development trace sets use the measurement source at that revision. Timing cache IDs include a hash of the measurement code. The later deployment provenance and sensor changes therefore have different IDs. The public `runtime.traces` commands above can check the original observations from either revision.
+
+## Recompute the locked token benchmarks from public records
+
+Run these in the repository root. Only the last command needs NumPy. The first six use the standard library. The token reader checks item counts, target masks, registered model identities, conditional sums and equality of duplicate artifacts. The interval reader rebuilds the panels from item rows and uses the same sampling engine with the published seeds. It checks every point estimate, bound and valid replicate count. This is a statistical replay and does not run inference.
+
+```bash
+python3 -m scripts.audit_lock
+python3 -m scripts.token_audit
+python3 -m scripts.quality_tables --verify
+python3 -m scripts.predictions --verify
+python3 -m paper.prediction_plot --verify
+python3 -m scripts.scoreboard --verify
+OPENBLAS_NUM_THREADS=1 python3 -m scripts.replay_intervals tokens
+```
+
+For regenerating the figures and the benchmark page, omit `--verify` from those two commands. The prediction changes table reports how many BF16-correct positions were lost, how many errors were recovered and how many disagreements left both models wrong. The teacher KL uses every 128th primary target. A high-margin change is an argmax flip when the gap between the top two BF16 logits exceeds 0.5. Entropy is in nats. The numeric suffixes of entropy and margin groups give the inclusive upper bound of each bin. Response boundaries are separate from assistant-content scores.

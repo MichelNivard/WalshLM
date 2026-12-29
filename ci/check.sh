@@ -8,6 +8,8 @@ if [[ -f results/storage.csv ]]; then python -m scripts.storage_audit --verify; 
 if [[ -f results/quality-main.csv ]]; then
   python -m scripts.token_audit
   python -m scripts.quality_tables --verify
+  python -m scripts.predictions --verify
+  python -m paper.prediction_plot --verify
   python -m scripts.scoreboard --verify
 elif [[ -d results/quality ]]; then
   python -m scripts.token_audit --partial
