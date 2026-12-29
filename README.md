@@ -1,6 +1,6 @@
 # WalshLM
 
-WalshLM studies how much of SmolLM2's behavior survives when each projection matrix uses 4.5, 3 or 2.5 bits per weight. The four independent tracks cover Base and Instruct at 135M and 1.7B. All seven projections in every transformer block are fitted. Embeddings, the tied output head and normalization stay in BF16. The model choices and common-prefix comparisons are complete. Full task evaluation is in progress. See the [locked token scores](BENCHMARKS.md), [study lock](configs/locked.json) and [storage measurements](results/storage.csv). The public models are pending.
+WalshLM studies how much of SmolLM2's behavior survives when each projection matrix uses 4.5, 3 or 2.5 bits per weight. The four independent tracks cover Base and Instruct at 135M and 1.7B. All seven projections in every transformer block are fitted. Embeddings, the tied output head and normalization stay in BF16. The model choices and common-prefix comparisons are complete. Full task evaluation is in progress. See the [task results](TASKS.md), [locked token scores](BENCHMARKS.md), [study lock](configs/locked.json) and [storage measurements](results/storage.csv). The public models are pending.
 
 [Protocol](PROTOCOL.md) · [Study commands](REPRODUCE.md) · [Work log](STATUS.md) · [Research rounds](ROUNDS.md) · [Decisions](DECISIONS.md) · [Related work](RELATED.md) · [Format](FORMAT.md) · [GGML integration](runtime/README.md)
 
