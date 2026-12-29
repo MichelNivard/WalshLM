@@ -1,0 +1,5 @@
+config.json 1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843
+tokenizer_config.json 4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424
+model.safetensors 80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1
+4,358 rows, 304,978 tokens, SHA-256 of little-endian int64 token IDs 4b7e8b6bad59aacd1211867aec8960aa46bd307b2e9cf02b5bca830dcde4df52
+Verified 1260 distinct matrices in 16 model(s), packed and BF16 hashes match.

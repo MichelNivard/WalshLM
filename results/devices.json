@@ -1,0 +1,37 @@
+{
+  "os": "Pop!_OS 24.04 LTS",
+  "kernel": "7.3.9-76070309-generic",
+  "torch": "2.9.1+rocm6.4",
+  "hip": "6.4.43484-123eb5128",
+  "triton": "3.5.1",
+  "cards": [
+    {
+      "index": 0,
+      "bus": 3,
+      "arch": "gfx1100",
+      "vram": 21458059264,
+      "torch.float32": 0.0,
+      "torch.bfloat16": 4.0,
+      "native_bf16_differences": 4102,
+      "sensors_C": {
+        "temp3_input": 48.0,
+        "temp1_input": 27.0,
+        "temp2_input": 32.0
+      }
+    },
+    {
+      "index": 1,
+      "bus": 6,
+      "arch": "gfx1100",
+      "vram": 21458059264,
+      "torch.float32": 0.0,
+      "torch.bfloat16": 4.0,
+      "native_bf16_differences": 4213,
+      "sensors_C": {
+        "temp3_input": 50.0,
+        "temp1_input": 26.0,
+        "temp2_input": 32.0
+      }
+    }
+  ]
+}

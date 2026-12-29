@@ -1,0 +1,119 @@
+{
+  "device": "cpu",
+  "torch": "2.8.0+cpu",
+  "attention": "sdpa",
+  "tables": {
+    "SmolLM2-grid.csv": {
+      "sha256": "37cfcff15b221c2bdbb8f8ad50845c2b1c676a1d94f6a286fe84dabcf9955ec9",
+      "rows": 84
+    },
+    "grid_common.csv": {
+      "sha256": "6d29d1e8aebe57111f6b934744d9ff1808b880a9cf98ee18c4369431739b2d87",
+      "rows": 24
+    },
+    "grid_contrasts.csv": {
+      "sha256": "5f64f938d0af5a0ca60d515187a791536abfbccb41bb4f4275c3388c141aaa49",
+      "rows": 2268
+    },
+    "grid_factors.csv": {
+      "sha256": "87b666e3fe338f925fe1e43c6c8fb9d98d19189f0fbb8e75eb4613d32068fc3e",
+      "rows": 144
+    },
+    "grid_passages.csv": {
+      "sha256": "3aee7803481d66939bf6116fd4c1d1dd2702389a9822442dc56016961718033a",
+      "rows": 1344
+    }
+  },
+  "rows": [
+    {
+      "tag": "bf16",
+      "offset": 13312,
+      "n": 1023,
+      "perplexity": 8.074820230996377,
+      "agree": 1023,
+      "correct": 566,
+      "agreement_pct": 100.0,
+      "accuracy_pct": 55.32746823069403,
+      "mismatches": 0,
+      "hit_changes": 0,
+      "max_abs_loss_delta": 0.0,
+      "mean_loss_delta": 0.0,
+      "nll_allclose": true
+    },
+    {
+      "tag": "nv",
+      "offset": 13312,
+      "n": 1023,
+      "perplexity": 8.865473709365569,
+      "agree": 832,
+      "correct": 543,
+      "agreement_pct": 81.32942326490713,
+      "accuracy_pct": 53.0791788856305,
+      "mismatches": 0,
+      "hit_changes": 0,
+      "max_abs_loss_delta": 0.0,
+      "mean_loss_delta": 0.0,
+      "nll_allclose": true
+    },
+    {
+      "tag": "gtr16",
+      "offset": 13312,
+      "n": 1023,
+      "perplexity": 8.776864888794965,
+      "agree": 868,
+      "correct": 551,
+      "agreement_pct": 84.84848484848484,
+      "accuracy_pct": 53.86119257086999,
+      "mismatches": 0,
+      "hit_changes": 0,
+      "max_abs_loss_delta": 0.0,
+      "mean_loss_delta": 0.0,
+      "nll_allclose": true
+    },
+    {
+      "tag": "gar16",
+      "offset": 13312,
+      "n": 1023,
+      "perplexity": 8.169212825984193,
+      "agree": 969,
+      "correct": 562,
+      "agreement_pct": 94.72140762463343,
+      "accuracy_pct": 54.936461388074285,
+      "mismatches": 0,
+      "hit_changes": 0,
+      "max_abs_loss_delta": 0.0,
+      "mean_loss_delta": 0.0,
+      "nll_allclose": true
+    },
+    {
+      "tag": "gtn16",
+      "offset": 13312,
+      "n": 1023,
+      "perplexity": 8.830233188073105,
+      "agree": 875,
+      "correct": 548,
+      "agreement_pct": 85.5327468230694,
+      "accuracy_pct": 53.567937438905176,
+      "mismatches": 0,
+      "hit_changes": 0,
+      "max_abs_loss_delta": 0.0,
+      "mean_loss_delta": 0.0,
+      "nll_allclose": true
+    },
+    {
+      "tag": "gan16",
+      "offset": 13312,
+      "n": 1023,
+      "perplexity": 8.212997103329641,
+      "agree": 970,
+      "correct": 570,
+      "agreement_pct": 94.81915933528838,
+      "accuracy_pct": 55.718475073313776,
+      "mismatches": 0,
+      "hit_changes": 0,
+      "max_abs_loss_delta": 0.0,
+      "mean_loss_delta": 0.0,
+      "nll_allclose": true
+    }
+  ]
+}

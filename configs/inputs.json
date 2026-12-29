@@ -1,0 +1,323 @@
+{
+  "HuggingFaceH4/mt_bench_prompts": {
+    "kind": "dataset",
+    "license": "apache-2.0",
+    "sha": "e3a795c5e9a82ee40611c416b8a7786c73198991"
+  },
+  "HuggingFaceH4/ultrachat_200k": {
+    "kind": "dataset",
+    "license": "mit",
+    "sha": "8049631c405ae6576f93f445c6b8166f76f5505a"
+  },
+  "HuggingFaceTB/SmolLM2-1.7B": {
+    "files": {
+      "README.md": [
+        7201,
+        "dff0c00056eb74a28324336e27cadcca578b311a"
+      ],
+      "config.json": [
+        635,
+        "fdd9cb3110ec94e0f9652f54a0fc48fe21595e78"
+      ],
+      "generation_config.json": [
+        111,
+        "0fce861c328ff24830f3037d91ce773254447bf7"
+      ],
+      "merges.txt": [
+        466391,
+        "69503b13f727ba3812b6803e97442a6de05ef5eb"
+      ],
+      "model.safetensors": [
+        3422777952,
+        "1193528982f4ac0c0b707ce36fd7dc03a0ef6f3e1a432deb886dce2e90c300c0"
+      ],
+      "special_tokens_map.json": [
+        831,
+        "f6652f246cb895ca1edfb16d10b57917b266e335"
+      ],
+      "tokenizer.json": [
+        2104556,
+        "f922b1797f0c88e71addc8393787831f2477a4bd"
+      ],
+      "tokenizer_config.json": [
+        3658,
+        "d45192775d58298087a1fedf5967fe5b63b091ab"
+      ],
+      "vocab.json": [
+        800662,
+        "0ad5ecc2035b7031b88afb544ee95e2d49baa484"
+      ]
+    },
+    "kind": "model",
+    "license": "apache-2.0",
+    "sha": "effd688a12921b4cc83e3312b6feb579f70f9c71"
+  },
+  "HuggingFaceTB/SmolLM2-1.7B-Instruct": {
+    "files": {
+      "README.md": [
+        14928,
+        "0c7f9199785f566968e8759a10eaf5c69223c25b"
+      ],
+      "all_results.json": [
+        785,
+        "e2ca806da61203321ede9440811cbbf85fc81153"
+      ],
+      "config.json": [
+        908,
+        "207e75b189e8d8b72a8966dddcce5502f653e5ba"
+      ],
+      "eval_results.json": [
+        587,
+        "0b08a289ffeba25c147e94e12ace0c99154937ce"
+      ],
+      "generation_config.json": [
+        132,
+        "da6c4d71a43aa7e6f785bdbb28ea5025438a73fa"
+      ],
+      "merges.txt": [
+        466391,
+        "69503b13f727ba3812b6803e97442a6de05ef5eb"
+      ],
+      "model.safetensors": [
+        3422777952,
+        "f55217be716b6a997b97b9d8d7eb6fad02e00858f5010ec24f64603c3a98a0e8"
+      ],
+      "special_tokens_map.json": [
+        655,
+        "44719d2e365acac0637fd25a3acf46494ca45940"
+      ],
+      "tokenizer.json": [
+        2104556,
+        "f922b1797f0c88e71addc8393787831f2477a4bd"
+      ],
+      "tokenizer_config.json": [
+        3764,
+        "8c7b22013909450429303ed10be4398bd63f5457"
+      ],
+      "train_results.json": [
+        232,
+        "c2887933e0831fe68a40c4f67908e807012f6a59"
+      ],
+      "trainer_state.json": [
+        86369,
+        "63a8580fdebbf1b5854709d40f08b181989973c9"
+      ],
+      "vocab.json": [
+        800662,
+        "0ad5ecc2035b7031b88afb544ee95e2d49baa484"
+      ]
+    },
+    "kind": "model",
+    "license": "apache-2.0",
+    "sha": "31b70e2e869a7173562077fd711b654946d38674"
+  },
+  "HuggingFaceTB/SmolLM2-135M": {
+    "files": {
+      "README.md": [
+        6340,
+        "4049f762cb41ec6f526936c9af80ae216048bc74"
+      ],
+      "config.json": [
+        704,
+        "ccf3dac2f33905d152adbdf3886b5e38a4eb7579"
+      ],
+      "generation_config.json": [
+        111,
+        "0fce861c328ff24830f3037d91ce773254447bf7"
+      ],
+      "merges.txt": [
+        466391,
+        "69503b13f727ba3812b6803e97442a6de05ef5eb"
+      ],
+      "model.safetensors": [
+        269060552,
+        "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1"
+      ],
+      "special_tokens_map.json": [
+        831,
+        "f6652f246cb895ca1edfb16d10b57917b266e335"
+      ],
+      "tokenizer.json": [
+        2104556,
+        "f922b1797f0c88e71addc8393787831f2477a4bd"
+      ],
+      "tokenizer_config.json": [
+        3658,
+        "d45192775d58298087a1fedf5967fe5b63b091ab"
+      ],
+      "vocab.json": [
+        800662,
+        "0ad5ecc2035b7031b88afb544ee95e2d49baa484"
+      ]
+    },
+    "kind": "model",
+    "license": "apache-2.0",
+    "sha": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "HuggingFaceTB/SmolLM2-135M-Instruct": {
+    "files": {
+      "README.md": [
+        6772,
+        "d168166639f4dec33a0d0bb5f8e7d4e20d9d52ac"
+      ],
+      "all_results.json": [
+        783,
+        "85c006f9a5e464072db2465b66ac20be695963d0"
+      ],
+      "config.json": [
+        861,
+        "36293b6099200eb8aeb55ae2c01bca2ba46d80d0"
+      ],
+      "eval_results.json": [
+        586,
+        "b6c91c24d0db60c08b7a8be9692d83b5c071d5c7"
+      ],
+      "generation_config.json": [
+        132,
+        "da6c4d71a43aa7e6f785bdbb28ea5025438a73fa"
+      ],
+      "merges.txt": [
+        466391,
+        "69503b13f727ba3812b6803e97442a6de05ef5eb"
+      ],
+      "model.safetensors": [
+        269060552,
+        "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c"
+      ],
+      "special_tokens_map.json": [
+        655,
+        "44719d2e365acac0637fd25a3acf46494ca45940"
+      ],
+      "tokenizer.json": [
+        2104556,
+        "f922b1797f0c88e71addc8393787831f2477a4bd"
+      ],
+      "tokenizer_config.json": [
+        3764,
+        "8c7b22013909450429303ed10be4398bd63f5457"
+      ],
+      "train_results.json": [
+        232,
+        "246b9556e2d21f927f43ff1a0ff9447c5906b46f"
+      ],
+      "trainer_state.json": [
+        57225,
+        "6870fd88eb2bd4aa2a3c7d3ecb9214bfdddf64f1"
+      ],
+      "vocab.json": [
+        800662,
+        "0ad5ecc2035b7031b88afb544ee95e2d49baa484"
+      ]
+    },
+    "kind": "model",
+    "license": "apache-2.0",
+    "sha": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "HuggingFaceTB/smol-smoltalk": {
+    "kind": "dataset",
+    "license": "apache-2.0",
+    "sha": "f73fe857d519ff6ac5af2ea67c4d3834da7b8bcc"
+  },
+  "HuggingFaceTB/smollm-corpus": {
+    "kind": "dataset",
+    "license": "odc-by",
+    "sha": "3ba9d605774198c5868892d7a8deda78031a781f"
+  },
+  "HuggingFaceTB/smoltalk": {
+    "kind": "dataset",
+    "license": null,
+    "sha": "5feaf2fd3ffca7c237fc38d1861bc30365d48ffa"
+  },
+  "Rowan/hellaswag": {
+    "kind": "dataset",
+    "license": null,
+    "sha": "6002345709e0801764318f06bf06ce1e7d1a1fe3"
+  },
+  "Salesforce/wikitext": {
+    "kind": "dataset",
+    "license": [
+      "cc-by-sa-3.0",
+      "gfdl"
+    ],
+    "sha": "b08601e04326c79dfdd32d625aee71d232d685c3"
+  },
+  "TIGER-Lab/MMLU-Pro": {
+    "kind": "dataset",
+    "license": "mit",
+    "sha": "3373e0b32277875b8db2aa555a333b78a08477ea"
+  },
+  "allenai/ai2_arc": {
+    "kind": "dataset",
+    "license": [
+      "cc-by-sa-4.0"
+    ],
+    "sha": "210d026faf9955653af8916fad021475a3f00453"
+  },
+  "allenai/c4": {
+    "kind": "dataset",
+    "license": [
+      "odc-by"
+    ],
+    "sha": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
+  },
+  "allenai/openbookqa": {
+    "kind": "dataset",
+    "license": [
+      "unknown"
+    ],
+    "sha": "388097ea7776314e93a529163e0fea805b8a6454"
+  },
+  "allenai/winogrande": {
+    "kind": "dataset",
+    "license": null,
+    "sha": "85ac5b5a3b7a930e22d590176e39460400d19e41"
+  },
+  "codeparrot/github-code-clean": {
+    "kind": "dataset",
+    "license": "apache-2.0",
+    "sha": "c48d40f9e70f0196f8236901ee35807f7d6c44c0"
+  },
+  "gabrielmbmb/OpenRewriteEval": {
+    "kind": "dataset",
+    "license": null,
+    "sha": "eda9a398b82672d6a39e6fd0125b5a8ddda19bef"
+  },
+  "google/IFEval": {
+    "kind": "dataset",
+    "license": "apache-2.0",
+    "sha": "966cd89545d6b6acfd7638bc708b98261ca58e84"
+  },
+  "lighteval/big_bench_hard": {
+    "kind": "dataset",
+    "license": null,
+    "sha": "80610173426f05e6f1448f047e2db4840a7dd899"
+  },
+  "mandarjoshi/trivia_qa": {
+    "kind": "dataset",
+    "license": [
+      "unknown"
+    ],
+    "sha": "0f7faf33a3908546c6fd5b73a660e0f8ff173c2f"
+  },
+  "openai/gsm8k": {
+    "kind": "dataset",
+    "license": [
+      "mit"
+    ],
+    "sha": "e53f048856ff4f594e959d75785d2c2d37b678ee"
+  },
+  "tau/commonsense_qa": {
+    "kind": "dataset",
+    "license": [
+      "mit"
+    ],
+    "sha": "94630fe30dad47192a8546eb75f094926d47e155"
+  },
+  "ybisk/piqa": {
+    "kind": "dataset",
+    "license": [
+      "unknown"
+    ],
+    "sha": "2e8ac2dffd59bac8c3c6714948f4c551a0848bb0"
+  }
+}
