@@ -126,7 +126,7 @@ def run(action):
         return
     if read(Path('results/hip-tile-check.json'))['implementation']!=check:raise ValueError('revalidate kernels')
     cases=list((mode,m,n) for mode in ('nv','w4','w4-wide','w4-page','pair','pair-wide','pair-page',
-        'w2','w2-wide','w2-page') for m,n in [(576,576),(1536,576),(576,1536),(2048,2048),(8192,2048),(2048,8192)])
+        'w2','w2-wide','w2-page') for m,n in [(576,576),(192,576),(1536,576),(576,1536),(2048,2048),(8192,2048),(2048,8192)])
     np.random.default_rng(86427).shuffle(cases)
     for tag,m,n in cases:
         cfg=dict(implementation=check,probe=sha(__file__),mode=tag,m=m,n=n)

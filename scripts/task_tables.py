@@ -1,7 +1,7 @@
 """Independent arithmetic and table export for the complete LightEval panels. Standard library only."""
 import math,sys
 from collections import Counter,defaultdict
-from scripts.quality_tables import KEYS,MANDATORY,DATA,ident,table,read,require,close,digest,bounds
+from scripts.quality_tables import KEYS,MANDATORY,DATA,ident,table,read,require,close,digest,bounds,reference_strips
 
 def mean(a):
     x=list(a)
@@ -121,6 +121,7 @@ def run(verify):
     all_rows=[[],[],[]]
     for key in KEYS:
         for out,rows in zip(all_rows,gather(key,f['boards'][key],ident(f)),strict=True):out.extend(rows)
+    reference_strips([r for part in all_rows for r in part],f)
     for name,rows in zip(('task-scores','ifeval-families','task-coverage'),all_rows,strict=True):table(name,rows,verify)
 
 if __name__=='__main__':run('--verify' in sys.argv)

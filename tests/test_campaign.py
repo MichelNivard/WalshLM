@@ -23,13 +23,14 @@ class Jobs(unittest.TestCase):
             self.assertEqual(command(job)[0],'evaluation.tokens')
             earlier.append(job)
     def test_equivalent_controls(self):
-        for stage,n in [('core',32),('chat',16),('deployed',4),('judge',2)]:
+        for stage,n in [('core',32),('chat',16),('deployed',4),('judge',2),('rewrite_review',2)]:
             jobs=work(self.boards,stage)
             self.assertEqual(len(jobs),n)
             for job,ref in jobs:
+                self.assertTrue(command(job)[0].startswith('evaluation.'))
                 if job['label']=='matched-3':self.assertEqual(ref['label'],'strongest')
                 else:self.assertIsNone(ref)
-                if stage in ('chat','judge'):self.assertTrue(job['key'].endswith('Instruct'))
+                if stage in ('chat','judge','rewrite_review'):self.assertTrue(job['key'].endswith('Instruct'))
     def test_reject(self):
         self.boards[KEYS[0]]['methods']['strongest']['run']='different'
         with self.assertRaises(ValueError):work(self.boards,'core')

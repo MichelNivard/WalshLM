@@ -111,3 +111,14 @@ python3 -m scripts.quality_tables --verify
 python3 -m scripts.task_tables
 python3 -m scripts.task_tables --verify
 ```
+
+Use `python -m scripts.transfer_report` after the four development choices and the full registry update. Compare Instruct refits of the Base recipe with both the chat selection and the assistant NLL selection, at the common prespecified release draw. Recheck with the same command and `--verify`. See the separate `replicates` records in each decision file for the scores across calibration draws.
+
+The generated response tables use the same public checks as the core benchmark tables. After both Instruct judge and rewrite review runs and the paired intervals, use the following commands.
+
+```bash
+python3 -m scripts.chat_tables
+python3 -m scripts.chat_tables --verify
+```
+
+All three arithmetic checks read the public results tree. A missing interval is inapplicable when the denominator is zero. The token columns in the task and generated response tables refer to the primary common-prefix panel at each checkpoint. The original columns always refer to the weight-only NVFP4 reference. On the MT-Bench sheet, order reversals are a subset of disagreements. Invalid votes are counted separately. Category and history results are descriptive. The scripts validate aggregates, coverage, input digests and recorded interval estimates. Recompute the draws from the item statistics via `evaluation.interval_run` in the reproduction checkout. Raw replies and judge text stay local.

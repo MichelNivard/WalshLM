@@ -5,7 +5,7 @@ import math,sys,hashlib,json
 
 PROFILES={'hip':'hip-tile-profile','triton':'triton-tiles-profile'}
 MODES=('nv','w4','w4-wide','w4-page','pair','pair-wide','pair-page','w2','w2-wide','w2-page')
-DIMS=((576,576),(1536,576),(576,1536),(2048,2048),(8192,2048),(2048,8192))
+DIMS=((576,576),(192,576),(1536,576),(576,1536),(2048,2048),(8192,2048),(2048,8192))
 DEFAULT={'hip':'0','triton':'v2'}
 
 def candidate(variants,runtime):
@@ -38,7 +38,7 @@ def analyze(runtime,path):
             key=(row['mode'],row['output'],row['input'],row['batch'])
             if key in results:raise ValueError('duplicate profile')
             results[key]=candidate(row['variants'],runtime)
-    dims=DIMS+(((192,576),) if runtime=='triton' else ())
+    dims=DIMS
     expected={(mode,m,n,b) for mode in MODES for m,n in dims for b in (1,4,128)}
     if set(results)!=expected:raise ValueError('profile coverage')
     rows=[dict(mode=mode,output=m,input=n,batch=b,**r) for (mode,m,n,b),r in sorted(results.items())]

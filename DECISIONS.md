@@ -55,3 +55,9 @@ Use groups of at most eight sampled requests and 8,192 padded prompt tokens on t
 ## Independent token arithmetic
 
 The CPU token fixture ran on the same weights and development prefixes in two environments with two CPU threads. The PyTorch 2.8 CPU pilot environment produced 1,168 correct Base BF16 predictions out of 2,046 and perplexity 8.93930. The PyTorch 2.9.1 ROCm study environment on CPU produced 1,169 and 8.92881. The latter reproduced the earlier complete report byte for byte (SHA-256 bfe58ee16ed9e97393e082912bdd259c0bb6056d4dc78558cb018d69f48e80fd). The same GGML worker produced identical perplexities across the two runs, while teacher-relative scores changed. This check compares complete environments. It cannot attribute the discrepancy to one individual library. Keep the two fixtures distinct. See results/token-fixture-pilot-cpu.json and results/token-fixture-cpu.json. Both passed the independent shifted-target, mask, raw-count, prediction-partition and checkpoint checks in scripts/test_tokens.py and scripts/quality_tables.py.
+
+## Deployment shapes and analysis before lock
+
+Include 192 × 576 in both timing sweeps. This is the shape of the key and value matrices of the 135M checkpoints. Both implementations will use seven matrix shapes, ten formats and three activation batches. Tune on synthetic inputs only. Keep the v2 Triton path for development tie breaks and compare the selected implementations in the deployment suite.
+
+The auxiliary judge now also records the exact digests of the two private greedy answer files it read. Require these to match the public generation receipts when rebuilding the MT-Bench comparison. Couple rewrite review to the same resumable campaign with its own entries and frozen code. Count a reversal only when both votes have the same nonzero position, so swapping the answers changes the preferred answer. Inconsistent pairs are ties, and missing votes have a separate invalid count.

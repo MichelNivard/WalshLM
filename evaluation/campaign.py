@@ -6,14 +6,14 @@ from evaluation.freeze import KEYS,RATES,FROZEN,gate,committed
 from scripts.follow import stop
 
 ROOT=Path('.local/evaluation')
-STAGES=('quality','core','chat','deployed','judge')
+STAGES=('quality','core','chat','deployed','judge','rewrite_review')
 
 def work(boards,stage):
     if stage not in STAGES:raise ValueError(stage)
     jobs=[]
     # Interleave sizes and methods so independent workers can share the expensive suites.
     keys=[KEYS[i] for i in [3,2,1,0]]
-    keys=[k for k in keys if k.endswith('Instruct') or stage not in ('chat','judge')]
+    keys=[k for k in keys if k.endswith('Instruct') or stage not in ('chat','judge','rewrite_review')]
     default=['bf16','original','matched','4.5','3','2.5','strongest']
     aliases={}
     for k in keys:
@@ -39,7 +39,7 @@ def work(boards,stage):
                 if (k,label) not in aliases:continue
                 for split in ['main','prose' if k.endswith('Instruct') else 'continuity']:
                     jobs.append(add(k,label,split))
-    elif stage in ('deployed','judge'):
+    elif stage in ('deployed','judge','rewrite_review'):
         jobs=[add(k) for k in keys]
     else:
         jobs=[add(k,label) for label in labels for k in keys if (k,label) in aliases]
@@ -50,7 +50,7 @@ def command(job):
     if stage=='quality':return ['evaluation.tokens',key,label,job['split']]
     if stage=='core':return ['evaluation.core_run',key,label]
     if stage=='chat':return ['evaluation.chat_run',key,label]
-    if stage in ('judge','deployed'):return ['evaluation.'+stage,key]
+    if stage in ('judge','deployed','rewrite_review'):return ['evaluation.'+stage,key]
     raise ValueError(stage)
 
 def outputs(job,freeze):
@@ -79,6 +79,12 @@ def outputs(job,freeze):
                 if sha(a)!=row['digest']:raise ValueError('missing private answers')
                 paths.extend([p,a])
         return paths
+    if stage=='rewrite_review':
+        p=Path('results/review')/(key+'.json')
+        row=read(p)
+        if row['spec']['freeze']!=freeze or row['spec']['key']!=key:raise ValueError('review receipt')
+        if set(row['models'])!=set(read(FROZEN)['boards'][key]['methods']):raise ValueError('review panel')
+        return [p]
     if stage=='judge':
         d=read(Path('results/choices')/(key+'.json'))
         paths=[]
@@ -133,12 +139,15 @@ def alias(job,source,freeze):
 
 def scope(freeze,stage):
     code=['campaign','freeze','tokens','inference']
-    if stage in ('core','chat','deployed','judge'):code+=['core','core_run','preflight']
-    if stage in ('chat','deployed','judge'):code+=['chat_run','auxiliary','sampling']
-    if stage in ('deployed','judge'):code+=[stage]
+    if stage in ('core','chat','deployed','judge','rewrite_review'):code+=['core','core_run','preflight']
+    if stage in ('chat','deployed','judge','rewrite_review'):code+=['chat_run','auxiliary','sampling']
+    if stage in ('deployed','judge','rewrite_review'):code+=[stage]
+    if stage=='rewrite_review':code+=['judge']
     files=['evaluation/'+k+'.py' for k in code]+['configs/rocm.lock','walshlm/metrics.py',
         'walshlm/dev.py','walshlm/model.py','walshlm/loader.py','walshlm/codec.py','walshlm/wide.py',
         'walshlm/page.py','walshlm/variable.py','walshlm/chat.py']
+    if stage in ('chat','deployed','judge','rewrite_review'):files+=['configs/chat-eval.json']
+    if stage in ('judge','rewrite_review'):files+=['configs/judge.json']
     pins={k:sha(k) for k in files}
     if stage=='deployed':
         from runtime.measure import implementation

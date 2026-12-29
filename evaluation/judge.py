@@ -117,7 +117,8 @@ def run(key):
         for other in dict.fromkeys(['bf16','original','matched',d['methods'][label]['match'],'strongest']):
             x,y=[private(key,k,freeze) for k in (label,other)]
             key_pair=(ident(x),ident(y))
-            spec=dict(key=key,method=label,control=other,freeze=freeze,input_hashes=list(key_pair),
+            replies=[read(Path('results/chat')/key/v/'mt-greedy.json')['digest'] for v in (label,other)]
+            spec=dict(answers=replies,key=key,method=label,control=other,freeze=freeze,input_hashes=list(key_pair),
                     config=sha('configs/chat-eval.json'),judge=cfg['revision'],code=sha(__file__),
                     inference=sha('evaluation/inference.py'),chunk=256,batch=16,budget=16384)
             path=Path('results/judge')/key/(label+'-vs-'+other+'.json')

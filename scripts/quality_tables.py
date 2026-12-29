@@ -136,6 +136,26 @@ def table(name,rows,verify):
         tmp.replace(dest)
     print(name,len(rows),'rows',digest(dest))
 
+def reference_strips(rows,locked):
+    """Attach the verified candidate and original NVFP4 primary metrics to every task row."""
+    cache={}
+    freeze=ident(locked)
+    def strip(key,method):
+        if key not in cache:
+            panel=locked['boards'][key]
+            summary=report(key,'main',freeze,panel,{})[0]
+            cache[key]={x['method']:{k:x[k] for k in ('perplexity','agreement_pct','accuracy_pct')}
+                for x in summary if x['subset']=='primary'}
+        return cache[key][method]
+    for x in rows:
+        key=x['checkpoint']
+        for field,prefix in [('method',''),('reference','ref_'),(None,'original_')]:
+            label=x.get(field) if field else 'original'
+            if field and field not in x:continue
+            for k,v in strip(key,label or 'original').items():
+                x[prefix+k]=v if label else ''
+    return rows
+
 def run(verify):
     d=read('configs/locked.json')
     freeze=ident(d)
