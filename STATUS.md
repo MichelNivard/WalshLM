@@ -241,3 +241,9 @@ The user services walshlm-advance-small-chat and walshlm-advance-large-chat hand
 ## Controlled Instruct transfer
 
 First-draw 1.7B Instruct transfers 568f2417a0, 78584ca089 and b2527eb76a all finished. The large panel has twelve treatments including controls and is now repeating on seed 3253. The 135M panel advanced to its third draw. The current public snapshot contains 501 fitted runs including 24 superseded rows. The [group range plots](figures) compare all four checkpoints, with the same metrics checked against the public records. The development PDF can be rebuilt with `python -m paper.dev_book`. Its automated inspection includes input hashes and reference link coverage. The updated 35-step plan includes a local judge calibration check on original examples. No locked scores have been computed.
+
+## Small Instruct stability and independent checks
+
+The 135M Instruct panel verified all 16 treatments on three draws. Both GPUs now run second-draw 1.7B Instruct fits, including 39fe7135c4 and bdf4f0eb7f. The first four of twelve additional runs have scores. Check the two service logs for the last completed layer, and the two panel verification files before timing. The judge download has verified three of four shards. The last shard is resuming with bounded range requests. The locked test campaign still awaits the two remaining decisions.
+
+The wheel built in an offline environment passed all twelve tiny-model encodings and both installed CLI examples on the small models. On both Base panels, the standard-library file checks in scripts/audit_lock.py recovered 1,007,042 targets across two domains per checkpoint, the eight comparison labels and seven distinct entries. Tests rejected changed calibration seeds, altered control settings and swapped test index hashes. The full command runs automatically in the CPU checks once configs/locked.json exists. See REPRODUCE.md for a separate rebuild of the frozen NVFP4 controls.

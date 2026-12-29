@@ -89,6 +89,34 @@ python -m walshlm.run ".local/initial/$key/nv" --backend decoded --device cpu --
 Compare the SHA-256 of `packed.safetensors` with `artifact` in `results/dev/initial/KEY/nv.json`. The separate [rebuild check](results/nvfp4-preflight.json) covers all four original files and two small matched pilots. Their sources and split arrays were shared read-only. Fit directories and outputs were independent. The final matched controls require the frozen treatment index. They use their own 16-weight blocks and all 126 legal nonzero scale choices. No Walsh selector search is required.
 
 
+For the final controls alone, start with a clean clone of the locked project in the pinned ROCm environment. Use the separate study checkout and complete the download and data phases above. Restore the published registry and two manifests from the local copies before building. The per-run IDs check the rebuilt inputs. Use the original locked revision for these commands. To limit work to a single treatment, append the checkpoint name and, for example, `--label matched` to both commands.
+
+```bash
+cp .local/original-results/registry.json results/registry.json
+cp .local/original-locked.json configs/locked.json
+cp .local/original-nvfp4.json configs/nvfp4.json
+export ROCR_VISIBLE_DEVICES=1
+python -m scripts.temperatures card2 scripts.controls build
+python -m scripts.controls verify
+```
+
+For a direct comparison between two builds, begin in a completed fitting checkout. Run `python -m scripts.controls record` after the freeze to write the index. Commit configs/nvfp4.json, configs/locked.json, results/registry.json, all four decision files and their inputs before creating a second checkout. Use the same activated virtual environment. The script links the source directories, split arrays and stop marker only. It never links fit outputs. Retain the printed path for a restart.
+
+```bash
+second=$(bash scripts/control_checkout.sh)
+printf '%s\n' "$second"
+(
+    set -e
+    cd "$second"
+    export ROCR_VISIBLE_DEVICES=1
+    python -m scripts.temperatures card2 scripts.controls build
+    python -m scripts.controls verify
+)
+python -m scripts.control_proof "$second"
+```
+
+The comparison checks all declared file hashes and separate inodes for the model outputs. For each fitted control it also verifies the initial event, run specification, all layer state checksums and the per-layer teacher and student activation digests. A different software environment may change BF16 reductions. A mismatch fails this exact comparison.
+
 ## Analysis outputs
 
 After the first 135M recovery sweep run the following from the reproduction checkout. The registry and fit-time report should be refreshed after the last replicates.
@@ -155,6 +183,8 @@ python -m runtime.traces development-SmolLM2-135M development-SmolLM2-1.7B devel
 ```
 
 The selection replay reconstructs eligibility, primary metric, common-seed comparisons, speed ties and the reported frontier from public per-item scores and measured speed summaries. The trace reader independently checks those summaries against nanosecond timings. For partial results pass the completed checkpoint names to the replay. A full board run without `--verify` creates results/calibration-repeats.csv. It records the means and sample standard deviations across draws for each treatment, with both matched and original NVFP4 metrics. The mean of per-draw perplexities describes draw variation. The primary Base ranking uses per-domain NLL. Use the specified release draw for final testing.
+
+After selection, run `python3 -m scripts.audit_lock` using the standard library. The checker verifies the release draw against the registry, ties the labels and matched controls to the published selections, checks metadata and projection costs, and reconciles the test array hashes with the independent data reconstruction if present. It needs no generated answers or test scores. It checks recorded digests. Use the independent reload procedure for the actual weights.
 
 When two labels designate the same packed model, the quality, core and chat schedules run it once. Every such label has its own output file plus an alias in the stage receipt. The schedule verifies equality of the complete frozen entries, including the run and all file digests, and checks that the two jobs have the same checkpoint and split. Identical control rows are repeated labels for one result.
 
