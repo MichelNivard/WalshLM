@@ -20,6 +20,9 @@ def observed(key,record,trace,q,freeze):
         raise ValueError('quality or timing mismatch')
     for field in ('runtime','label','backend','artifact'):
         if c[field]!=record[field]:raise ValueError(field)
+    if c['attention']!=trace['spec']['attention'] or c['attention']!=(
+            'ggml' if c['runtime']=='ggml' else 'sdpa-aotriton-enabled'):
+        raise ValueError('attention policy differs between timing and quality')
     u=q['summary']['metrics']['primary']
     for k in ('agreement','accuracy'):
         count=u['correct' if k=='accuracy' else 'matches']
@@ -29,7 +32,7 @@ def observed(key,record,trace,q,freeze):
     samples=[x for w in workers for x in w['measured']]
     prompts={x['prompt'] for x in samples}
     actual,=prompts
-    d=dict(checkpoint=key,runtime=c['runtime'],backend=c['backend'],method=c['label'],
+    d=dict(checkpoint=key,runtime=c['runtime'],backend=c['backend'],attention=c['attention'],method=c['label'],
         topology=record['topology'],batch_per_stream=record['batch'],natural=record['natural'],prompt_tokens=actual,
         generated_median=metric(record,'generated'),eos_stops=sum(s['stopped'] for s in samples),
         repetitions_per_stream=record['summary']['repeats'],streams=len(workers),

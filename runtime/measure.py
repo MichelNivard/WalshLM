@@ -66,6 +66,8 @@ def development_models(panel):
     return out
 
 def deployed_models(key):
+    if os.environ.get('TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL')!='1':
+        raise ValueError('deployment runs require TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 before importing torch')
     panel=read(FROZEN)['boards'][key]
     out=[]
     used=set()
@@ -93,6 +95,8 @@ def deployed_models(key):
         if d['spec']['key']!=key or d['spec']['type']!=tag:raise ValueError('wrong comparator')
         out.append(dict(key=key,label=tag,manifest=revision,split='deployment',runtime='ggml',backend='conventional',
                         model=str(GGUF/(key+'-'+tag+'.gguf')),artifact=d['output']['sha256'],bin=str(binary())))
+    for case in out:
+        case['attention']='ggml' if case['runtime']=='ggml' else 'sdpa-aotriton-enabled'
     return out
 
 def stop():
@@ -100,10 +104,13 @@ def stop():
 
 def idle():
     # The display compositor and OS remain active. Require three low-load samples on both GPUs.
+    from scripts.temperatures import ready
     ok=0
     history=[]
     while ok<3:
         stop()
+        for card in ('card1','card2'):
+            if not ready(card):raise ValueError('no sensors')
         samples=[hardware(card) for card in ('card1','card2')]
         if any(s['busy_pct'] is None for s in samples):raise ValueError('busy data unavailable')
         if all(s['margin_mc']>=16000 and s['busy_pct']<=10 and s['vram']<2.5*2**30 for s in samples):
