@@ -38,3 +38,7 @@ Separate 135M Base and Instruct weight-only fits and the paper control are ready
 All four sets of input splits are prepared. results/split-*.json contains counts, removals and checksums. No final evaluation has run. The two Base final sets contribute 1,007,042 next-token positions per checkpoint. Held-out Instruct assistant content totals 250,414 and 251,128 targets respectively.
 
 The actual small-model packed probe found greedy drift for w2 Instruct. Identical-reduction controls in scripts/diagnose.py matched its logits. Positionwise extraction exposed 19 non-negligible w4 rounding differences before the FP64 gain change (results/diagnose-v1). After the fix, all four packed codecs have zero extracted weight differences at or above 1e-10 on both 135M sources, with remaining logit differences documented in results/diagnose-*.json. Performance and quality of the final packed paths remain open.
+
+## Calibration jobs
+
+The layer-checkpointed study entry point is `python -m scripts.grid KEY cross` in the ROCm environment, with one discrete device visible to each worker. Repeating the invocation validates existing results before proceeding to incomplete runs. Worker 0 uses SmolLM2-135M and worker 1 uses SmolLM2-135M-Instruct. The cross comprises 64 recipes each, including matched NVFP4. Re-run the same entry point after interruption to complete both fitting and scoring. Do not mix regenerated dependency hashes.
