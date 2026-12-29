@@ -1,8 +1,21 @@
 # WalshLM
 
-WalshLM studies how much of SmolLM2's behavior survives when each projection matrix uses 4.5, 3 or 2.5 bits per weight. The four independent tracks cover Base and Instruct at 135M and 1.7B. All seven projections in every transformer block are fitted. Embeddings, the tied output head and normalization stay in BF16. The project is in progress. Final models and benchmark scores are pending.
+WalshLM studies how much of SmolLM2's behavior survives when each projection matrix uses 4.5, 3 or 2.5 bits per weight. The four independent tracks cover Base and Instruct at 135M and 1.7B. All seven projections in every transformer block are fitted. Embeddings, the tied output head and normalization stay in BF16. The model choices are frozen. Benchmarking is in progress. See the [locked token scores](BENCHMARKS.md), [study lock](configs/locked.json) and [storage measurements](results/storage.csv). The public models are pending.
 
 [Protocol](PROTOCOL.md) · [Study commands](REPRODUCE.md) · [Work log](STATUS.md) · [Research rounds](ROUNDS.md) · [Decisions](DECISIONS.md) · [Related work](RELATED.md) · [Format](FORMAT.md) · [GGML integration](runtime/README.md)
+
+## Final model selection
+
+The table gives model formats, before measuring their performance on the held-out benchmarks. The names specify how 32-weight groups encode a scale. Fixed uses the pilot selector range. Wide extends the range within the selector. Page redistributes selector and scale bits within 32 consecutive groups.
+
+| Checkpoint | 4.5 bits | 3 bits | 2.5 bits |
+| --- | --- | --- | --- |
+| [1.7B Base](results/choices/SmolLM2-1.7B.json) | Wide | Wide | Page |
+| [1.7B Instruct](results/choices/SmolLM2-1.7B-Instruct.json) | Wide | Page | Wide |
+| [135M Base](results/choices/SmolLM2-135M.json) | Fixed | Fixed | Fixed |
+| [135M Instruct](results/choices/SmolLM2-135M-Instruct.json) | Fixed | Page | Fixed |
+
+All six larger models have separate verified GGUF exports. [Transfer statistics](results/transfer.csv) compare refitting the Base procedure to selecting it anew on chat data. [Calibration repeats](results/calibration-repeats.csv) measure variability over independent draws. Use the linked decisions to identify the matching NVFP4 recipe for each rate.
 
 ## What changed when each group could use a wider scale?
 

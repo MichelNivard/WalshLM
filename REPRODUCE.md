@@ -218,3 +218,9 @@ TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python -m scripts.temperatures card2 r
 ```
 
 The locked controller sets TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL to 1 only for deployed accuracy and timing. For the primary decoded benchmarks, the judge and other phases it sets 0. Activation of the experimental setting allows PyTorch to choose flash attention for supported cases. It does not force flash attention for arbitrary masks. An attention change can change the next token even when every packed projection is identical. Keep generation provenance with the measurements.
+
+## Audit reported scores and storage during the run
+
+`python3 -m scripts.token_audit --partial` checks all available token rows against the public lock. This includes the document and conversation counts, source mixture, token totals, paired teacher, row statistics and identities of any identical fitted files. Use the command without `--partial` for full coverage. The [benchmark page](BENCHMARKS.md) ends with the exact command to generate and verify the current snapshot. Its readiness depends on the matched controls for every listed rate.
+
+`python3 -m scripts.storage_audit --verify` checks the [container inventory](results/storage.csv) from public receipts. There are 106 entries for 100 distinct file digests. Some control labels share a model. The program checks the file-size identity, the projection and whole-model denominators, all matrix scales, the corresponding BF16 GGUF template and the recorded round trip for each experimental export. Re-executing the storage step in the study checkout also rehashes the binaries. The stand-alone release verification uses freshly downloaded files.
