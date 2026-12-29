@@ -265,3 +265,7 @@ All 34 distinct compressed exports passed a byte-level round trip. The five expo
 ## All four 4.5-bit choices on final prefixes
 
 The four BF16, original NVFP4, matched NVFP4 and 4.5-bit score sets now pass the public item-level audit. See [the full precision and 4.5-bit comparisons](BENCHMARKS.md). Each selected 4.5-bit model improved perplexity, teacher agreement and next-token accuracy over both 4.5-bit controls. This snapshot precedes the remaining lower-rate controls, paired interval tables, task scoring and deployment measurements. The CPU verification services wait for the corresponding complete campaign reports.
+
+## All required common-prefix rows and matched controls
+
+[All three projection budgets](BENCHMARKS.md) now have a matched reference for each of the twelve independently selected fits. In addition to the 24 mandatory rows, five further labels identify the corresponding treatments at lower rates. The 1.7B lower-rate control at each checkpoint also won its NVFP4 development comparison. The 3-bit and 2.5-bit choices save space and lose token accuracy relative to those controls. Further checks include the NLL alternatives, secondary panels, intervals and generated tasks. Model card assembly now checks score provenance against the pinned loader revision before including task results.
