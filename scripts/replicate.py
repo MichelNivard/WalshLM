@@ -26,6 +26,19 @@ def lookup(key,sig,seed):
     return rid
 
 def ensure(key,sig,seed,stage='replicate'):
+    # Hold the treatment lock through scoring and the atomic publication of its grid record.
+    # A worker arriving during an existing draw re-verifies it on wakeup.
+    locks=Path('.local/draw-locks')
+    locks.mkdir(parents=True,exist_ok=True)
+    with (locks/(ident([key,sig,seed])+'.lock')).open('a') as lock:
+        while True:
+            if Path('.local/STOP').exists():raise RuntimeError('stop requested')
+            try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:time.sleep(3)
+            else:break
+        return _exclusive(key,sig,seed,stage)
+
+def _exclusive(key,sig,seed,stage):
     if Path('.local/STOP').exists():raise RuntimeError('stop requested')
     if key not in c.KEYS or seed not in ([1729,3253,5051] if '135M' in key else [1729,3253]):
         raise ValueError('study seed')
