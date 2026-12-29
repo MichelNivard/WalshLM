@@ -33,6 +33,58 @@ Fit letters refer to NVFP4 controls within a checkpoint. ★ marks the NVFP4 sel
 | OpenBookQA | 500 | 44.40 | — |
 | GSM8K | 1,319 | 30.86 | — |
 
+## 135M Base
+
+49,711 prompts per method. [Per-item statistics](results/core/SmolLM2-135M) · [Selection](results/choices/SmolLM2-135M.json) · [Token measures](BENCHMARKS.md)
+
+| Method | Fit | Core mean % | PPL | Agree % | Correct % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [BF16](results/core/SmolLM2-135M/bf16/all.json) | — | **32.05** | 7.7359 | 100.00 | 59.17 |
+| Original NVFP4 | — | pending | — | — | — |
+
+### Scores by task
+
+| Task % | Prompts | BF16 | Original NVFP4 |
+| --- | ---: | ---: | ---: |
+| HellaSwag | 10,042 | 42.17 | — |
+| ARC mean | 3,548 | 44.46 | — |
+| ARC Easy | 2,376 | 58.96 | — |
+| ARC Challenge | 1,172 | 29.95 | — |
+| PIQA | 1,838 | 68.55 | — |
+| MMLU-Pro | 12,032 | 11.08 | — |
+| CommonsenseQA | 1,221 | 34.32 | — |
+| TriviaQA | 17,944 | 1.84 | — |
+| Winogrande | 1,267 | 51.38 | — |
+| OpenBookQA | 500 | 33.20 | — |
+| GSM8K | 1,319 | 1.44 | — |
+
+## 135M Instruct
+
+35,831 prompts per method. [Per-item statistics](results/core/SmolLM2-135M-Instruct) · [Selection](results/choices/SmolLM2-135M-Instruct.json) · [Token measures](BENCHMARKS.md)
+
+| Method | Fit | Core mean % | PPL | Agree % | Correct % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [BF16](results/core/SmolLM2-135M-Instruct/bf16/all.json) | — | **30.90** | 3.6377 | 100.00 | 67.36 |
+| Original NVFP4 | — | pending | — | — | — |
+
+### Scores by task
+
+| Task % | Prompts | BF16 | Original NVFP4 |
+| --- | ---: | ---: | ---: |
+| IFEval mean | 541 | 29.95 | — |
+| Prompt, strict |  | 22.55 | — |
+| Prompt, loose |  | 24.21 | — |
+| Instruction, strict |  | 35.49 | — |
+| Instruction, loose |  | 37.53 | — |
+| HellaSwag | 10,042 | 40.48 | — |
+| ARC mean | 3,548 | 37.21 | — |
+| ARC Easy | 2,376 | 44.91 | — |
+| ARC Challenge | 1,172 | 29.52 | — |
+| PIQA | 1,838 | 66.97 | — |
+| MMLU-Pro | 12,032 | 12.06 | — |
+| BBH mean | 6,511 | 28.26 | — |
+| GSM8K | 1,319 | 1.36 | — |
+
 ## Reproduce the page
 
 Run the following command using Python 3.12 from the repository root. It checks the item counts, allowed fields, alignment, task arithmetic, group means and duplicate labels.

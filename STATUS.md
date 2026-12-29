@@ -279,3 +279,7 @@ The CPU service produced eight interval reports. It verified 41 pooled rows, 412
 ## First full task reference
 
 The 1.7B Base BF16 suite completed in 3,725 seconds with no prompt truncations. The [task results](TASKS.md) and corresponding item statistics cover 49,711 questions. The nine-group mean is 49.02%. The five-shot GSM8K measure is 30.86% with 68 invalid answers and 76 replies reaching the length limit. These counts can overlap. Run `python3 -m scripts.suite_page --verify --partial` for this snapshot. No generated text, raw answer keys or original prompts are included. Both Instruct BF16 suites are running. The controller checks hashes and continues automatically.
+
+## Both small BF16 references
+
+The complete [135M task reference results](TASKS.md) now cover 49,711 Base items and 35,831 Instruct items. The Base suite took 1,553 seconds and the chat suite took 3,221 seconds. The Instruct checks include 541 IFEval prompts, 834 instructions and 27 BBH subtasks. Zero-shot IFEval passed 22.55% of prompts under strict scoring and 24.21% under loose scoring. Of 541 generations, 229 reached the output cap. Prompt truncation and generation limits have separate counters. The two large Instruct workers now evaluate BF16 and original NVFP4.
