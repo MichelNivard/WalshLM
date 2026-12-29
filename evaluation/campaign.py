@@ -30,8 +30,8 @@ def work(boards,stage):
     def add(k,label='bf16',split=None):
         alias=aliases[k,label]
         ref=None
-        if stage=='quality' and label!='bf16':ref=dict(stage=stage,key=k,label='bf16',split=split)
-        elif stage in ('chat','core') and alias!=label:ref=dict(stage=stage,key=k,label=alias,split=split)
+        if stage in ('quality','chat','core') and alias!=label:ref=dict(stage=stage,key=k,label=alias,split=split)
+        elif stage=='quality' and label!='bf16':ref=dict(stage=stage,key=k,label='bf16',split=split)
         return dict(stage=stage,key=k,label=label,split=split),ref
     if stage=='quality':
         for label in labels:
@@ -103,17 +103,29 @@ def outputs(job,freeze):
             paths.append(path)
     return paths
 
+def copying(stage,dependency):
+    return bool(dependency and (stage in ('core','chat') or
+        (stage=='quality' and dependency['label']!='bf16')))
+
 def alias(job,source,freeze):
     # Only allowed for byte-identical frozen entries including all files, teacher and run.
     from evaluation.core_run import save_result
     key,stage,label=job['key'],job['stage'],job['label']
-    if stage not in ('chat','core'):raise ValueError('no aliasing')
+    if (label=='bf16' or not copying(stage,source) or source['stage']!=stage or source['key']!=key or
+        job['split']!=source['split'] or source['label']==label):raise ValueError('no aliasing')
     src=source['label']
     _,left,digest=gate(key,src)
     _,right,revision=gate(key,label)
     if left!=right or (digest,revision)!=(freeze,freeze):raise ValueError('alias differs')
     root=Path('results')/stage/key
-    if stage=='core':
+    if stage=='quality':
+        path=root/'decoded'/job['split']
+        row=read(path/(src+'.json'))
+        if (row['method']!=src or row['spec']['freeze']!=freeze or row['spec']['checkpoint']!=key or
+            row['spec']['split']!=job['split'] or row['backend']!='decoded' or
+            row['artifact']!=left['hashes']['packed.safetensors']):raise ValueError('source token metadata')
+        save_result(path/(label+'.json'),dict(row,method=label))
+    elif stage=='core':
         d=read(root/src/'all.json')
         old=ident(d['spec'])
         d['spec']['method']=label
@@ -184,7 +196,7 @@ def process(stage,verify=False):
                 dest=receipt(job)
                 if not dest.exists():
                     if verify:raise ValueError('missing job '+str(job))
-                    aliasing=bool(dependency and stage in ('core','chat'))
+                    aliasing=copying(stage,dependency)
                     print('begin',uid,job,'alias' if aliasing else 'compute',gpu,flush=True)
                     tic=time.time()
                     if aliasing:alias(job,dependency,freeze)

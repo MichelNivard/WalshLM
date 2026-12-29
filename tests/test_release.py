@@ -18,6 +18,19 @@ class Response:
     def __exit__(self,*args):pass
 
 class Releases(unittest.TestCase):
+    def test_card_examples(self):
+        meta=dict(mode='pair-page',projections=list(range(168)),projection_count=1610612736,
+            projection_bytes=603980448,params=1700000000,file_bytes=807000000)
+        metrics=dict(perplexity=1.,matches=1,n=1,agreement_pct=100.,correct=1,accuracy_pct=100.)
+        for k in pack.LARGE:
+            text=pack.card(k,'3',meta,dict(file_bytes=806999999,file_bits_per_parameter=3.8),
+                dict(loader='e'*40,source_revision='a'*40,run='7'*64),
+                {label:metrics for label in ('BF16','Original NVFP4','Matched NVFP4','Strongest NVFP4','WalshLM')},False)
+            for s in ('3.0000033 bits','--kernel 3',pack.repo(k,'3'),'/runtime/README.md',
+                      'Original NVFP4','--chat' if k.endswith('Instruct') else '--prompt',
+                      'llama-cli' if k.endswith('Instruct') else 'llama-completion'):
+                self.assertIn(s,text)
+            self.assertNotIn('.local/',text)
     def test_hashes_and_ownership(self):
         names={p.repo(*x) for x in p.ALL}
         self.assertEqual(len(names),6)

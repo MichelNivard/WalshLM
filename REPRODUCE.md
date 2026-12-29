@@ -141,3 +141,19 @@ The first invocation prints a plan with no side effects. The second runs the rem
 - Request a checkpointed stop with `touch .local/STOP`. Let the current units finish. To resume, remove your stop file and repeat the interrupted phase and later phases. Keep the private generation answers until the judge and rewrite review have finished. The public statistics exclude answer text.
 - The six authored verification fixtures on each 1.7B checkpoint are a small portability test. The locked test sets determine quality. Use `python -m release.checks teacher` and `python -m release.fixture` in the same pinned study environment to produce the baseline rows. To reproduce the environment comparison, run `python -m release.environments generate` once in each CPU stack and then `python -m release.environments compare` in the study environment. The two fixture versions have distinct hashes.
 - The release proof checker reads the recorded public and local receipts. After all anonymous downloads and offline replays, `python3 -m release.proof --verify` checks the links to the frozen files and recomputes the scores in results/public-verification.csv. Reconstructing the evidence requires a separate public checkout for `release.anonymous`.
+
+## Audit the calibration choices from public files
+
+In a clone containing results, use the CPU environment for the following checks. No model or corpus download is required. The preview can run before timing and reproduces the checksum of each shortlist.
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m scripts.audit_public
+python -m scripts.replay_choice --preview
+python -m scripts.replay_choice --verify
+python -m runtime.traces development-SmolLM2-135M development-SmolLM2-1.7B development-SmolLM2-135M-Instruct development-SmolLM2-1.7B-Instruct
+```
+
+The selection replay reconstructs eligibility, primary metric, common-seed comparisons, speed ties and the reported frontier from public per-item scores and measured speed summaries. The trace reader independently checks those summaries against nanosecond timings. For partial results pass the completed checkpoint names to the replay. A full board run without `--verify` creates results/calibration-repeats.csv. It records the means and sample standard deviations across draws for each treatment, with both matched and original NVFP4 metrics. The mean of per-draw perplexities describes draw variation. The primary Base ranking uses per-domain NLL. Use the specified release draw for final testing.
+
+When two labels designate the same packed model, the quality, core and chat schedules run it once. Every such label has its own output file plus an alias in the stage receipt. The schedule verifies equality of the complete frozen entries, including the run and all file digests, and checks that the two jobs have the same checkpoint and split. Identical control rows are repeated labels for one result.

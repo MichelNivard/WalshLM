@@ -5,7 +5,7 @@ from walshlm.queue import sha,read,atomic,ident
 from walshlm.model import CONFIG_FILES
 from evaluation.freeze import KEYS,RATES,FROZEN,gate
 from runtime.adapt import UPSTREAM
-from release.verify import checksums,CASES
+from release.verify import checksums,CASES,GENERATION
 
 OWNER='MichelNivard'
 REPO='https://github.com/'+OWNER+'/WalshLM'
@@ -50,6 +50,12 @@ def card(key,r,meta,gg,info,quality,draft):
     use='Supply each user turn with a separate `--chat` argument. The loader applies the native chat template.' if chat else 'Use raw completion prompts. This checkpoint has no chat template.'
     target='assistant content in reference conversations' if chat else 'plain text and source code'
     lead='Private rehearsal. No locked scores have been used.' if draft else 'The table uses the locked common-prefix evaluation of the decoded payload.'
+    cli='llama-cli' if chat else 'llama-completion'
+    opts='--simple-io --single-turn --color off --jinja' if chat else '--no-display-prompt'
+    cli_prompt=GENERATION[int(chat)]
+    if not draft:
+        if len(set(v['n'] for v in quality.values()))!=1 or quality['BF16']['agreement_pct']!=100:
+            raise ValueError('incompatible model card panel')
     table=['| Method | Perplexity ↓ | BF16 agreement ↑ | True next-token accuracy ↑ |',
            '|---|---:|---:|---:|']
     for label,q in quality.items():
@@ -86,7 +92,13 @@ walshlm model --backend decoded --device cpu --new-tokens 48 {args}
 
 The example decodes the projections to BF16 once on CPU. For direct packed execution on the tested ROCm setup, install the [recorded environment]({REPO}/blob/{rev}/configs/rocm.lock) and use `--backend triton --device cuda --kernel 3`. PyTorch uses the cuda device name on ROCm. A slower portable block decoder is available with `--backend cpu-reference --device cpu`.
 
-The GGUF file needs [the WalshLM adapter]({REPO}/tree/{rev}/runtime) on llama.cpp revision `{UPSTREAM}`. Stock llama.cpp cannot read these custom types. Follow the [build and verification instructions]({REPO}/blob/{rev}/STATUS.md). Keep the original loader commit for reproducible results.
+The GGUF file needs [the WalshLM adapter]({REPO}/tree/{rev}/runtime) on llama.cpp revision `{UPSTREAM}`. Stock llama.cpp cannot read these custom types. Use the [build and verification instructions]({REPO}/blob/{rev}/runtime/README.md) at the pinned revision. For example, with the patched binaries on your PATH, run the following on CPU.
+
+```bash
+{cli} -m model/model.gguf -ngl 0 -ctk bf16 -ctv bf16 -c 512 -t 3 --fit off --no-warmup --temp 0 --seed 1729 {opts} -n 24 -p "{cli_prompt}"
+```
+
+With the HIP build and one supported Radeon visible, change `-ngl 0` to `-ngl 99`. The two weight files are alternate representations of this fit. Choose one for inference.
 
 ## Quality and limitations
 
@@ -94,11 +106,13 @@ The GGUF file needs [the WalshLM adapter]({REPO}/tree/{rev}/runtime) on llama.cp
 
 {table}
 
+Original NVFP4 uses the unrefined absmax reference. Matched NVFP4 uses the same calibration treatment as this fit. All NVFP4 controls retain their 4.5-bit projection payload. Strongest NVFP4 uses the development selection and may coincide with the matched control. Each row uses the same reference prefixes. A difference in agreement alone does not establish a difference in task success.
+
 The compressed checkpoint can change predictions even when the source has high confidence. It can produce incorrect or unsafe text. Review important outputs. The performance measurements apply to the software and hardware in the study.
 
 ## Storage
 
-All {len(meta['projections'])} attention and MLP projections are compressed. Their {meta['projection_count']:,} weights occupy {meta['projection_bytes']:,} bytes, including scales. Tied embeddings and other uncompressed parameters are preserved. The nominal {r} bits apply to projections under the [format convention]({REPO}/blob/{rev}/FORMAT.md). The files contain {meta['params']:,} unique parameters.
+All {len(meta['projections'])} attention and MLP projections are compressed. Their {meta['projection_count']:,} weights occupy {meta['projection_bytes']:,} bytes, including scales, or {8*meta["projection_bytes"]/meta["projection_count"]:.7f} bits per projection weight. Tied embeddings and other uncompressed parameters are preserved. The nominal {r} bits apply to projections under the [format convention]({REPO}/blob/{rev}/FORMAT.md). The files contain {meta['params']:,} unique parameters.
 
 | File | Bytes | Bits per unique parameter |
 |---|---:|---:|

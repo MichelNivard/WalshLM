@@ -66,6 +66,10 @@ def observe():
     for card in ('card1','card2'):
         dev=Path('/sys/class/drm')/card/'device'
         if not (dev/'mem_info_vram_used').exists():continue
+        state=dev/'power/runtime_status'
+        if state.exists() and state.read_text().strip()=='suspended':
+            report['devices'][card]=dict(runtime_status='suspended')
+            continue
         report['devices'][card]=dict(vram_bytes=int((dev/'mem_info_vram_used').read_text()),
              busy=int((dev/'gpu_busy_percent').read_text()),temperatures_C={t.stem:int(t.read_text())/1000
                 for t in (dev/'hwmon').glob('*/temp*_input')})
@@ -77,6 +81,9 @@ if __name__=='__main__':
     else:
         print('STOP' if d['stop'] else 'RUN',time.asctime(time.gmtime(d['time'])),'UTC')
         for k,r in d['devices'].items():
+            if r.get('runtime_status')=='suspended':
+                print(k,'suspended')
+                continue
             print(k,round(r['vram_bytes']/2**30,2),'GiB',r['busy'],'%',r['temperatures_C'])
         for key,z in d['fits'].items():print(key,' '.join(k+'='+str(r['complete']) for k,r in z.items()))
         for r in d['units']:
