@@ -4,4 +4,14 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false HF_
 python -m walshlm.smoke
 python -m scripts.audit_public
 if [[ -f configs/locked.json ]]; then python -m scripts.audit_lock; fi
+if [[ -f results/storage.csv ]]; then python -m scripts.storage_audit --verify; fi
+if [[ -f results/quality-main.csv ]]; then
+  python -m scripts.token_audit
+  python -m scripts.quality_tables --verify
+  python -m scripts.scoreboard --verify
+elif [[ -d results/quality ]]; then
+  python -m scripts.token_audit --partial
+fi
+if [[ -f results/task-scores.csv ]]; then python -m scripts.task_tables --verify; fi
+if [[ -f results/chat-contrasts.csv ]]; then python -m scripts.chat_tables --verify; fi
 python -m unittest discover -s tests -v

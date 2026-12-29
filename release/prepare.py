@@ -53,9 +53,12 @@ def card(key,r,meta,gg,info,quality,draft):
     cli='llama-cli' if chat else 'llama-completion'
     opts='--simple-io --single-turn --color off --jinja' if chat else '--no-display-prompt'
     cli_prompt=GENERATION[int(chat)]
+    benchmarks=''
     if not draft:
         if len(set(v['n'] for v in quality.values()))!=1 or quality['BF16']['agreement_pct']!=100:
             raise ValueError('incompatible model card panel')
+        from .scorecard import panel
+        benchmarks=panel(key,r,rev,quality,REPO)
     table=['| Method | Perplexity ↓ | BF16 agreement ↑ | True next-token accuracy ↑ |',
            '|---|---:|---:|---:|']
     for label,q in quality.items():
@@ -108,7 +111,7 @@ With the HIP build and one supported Radeon visible, change `-ngl 0` to `-ngl 99
 
 Original NVFP4 uses the unrefined absmax reference. Matched NVFP4 uses the same calibration treatment as this fit. All NVFP4 controls retain their 4.5-bit projection payload. Strongest NVFP4 uses the development selection and may coincide with the matched control. Each row uses the same reference prefixes. A difference in agreement alone does not establish a difference in task success.
 
-The compressed checkpoint can change predictions even when the source has high confidence. It can produce incorrect or unsafe text. Review important outputs. The performance measurements apply to the software and hardware in the study.
+{benchmarks}The compressed checkpoint can change predictions even when the source has high confidence. It can produce incorrect or unsafe text. Review important outputs. The performance measurements apply to the software and hardware in the study.
 
 ## Storage
 

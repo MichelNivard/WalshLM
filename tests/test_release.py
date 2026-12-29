@@ -18,7 +18,8 @@ class Response:
     def __exit__(self,*args):pass
 
 class Releases(unittest.TestCase):
-    def test_card_examples(self):
+    @patch('release.scorecard.panel',return_value='### Task scores\n\n')
+    def test_card_examples(self,panel):
         meta=dict(mode='pair-page',projections=list(range(168)),projection_count=1610612736,
             projection_bytes=603980448,params=1700000000,file_bytes=807000000)
         metrics=dict(perplexity=1.,matches=1,n=1,agreement_pct=100.,correct=1,accuracy_pct=100.)
@@ -31,6 +32,8 @@ class Releases(unittest.TestCase):
                       'llama-cli' if k.endswith('Instruct') else 'llama-completion'):
                 self.assertIn(s,text)
             self.assertNotIn('.local/',text)
+            self.assertIn('### Task scores',text)
+            self.assertEqual(panel.call_args.args[:3],(k,'3','e'*40))
     def test_hashes_and_ownership(self):
         names={p.repo(*x) for x in p.ALL}
         self.assertEqual(len(names),6)
