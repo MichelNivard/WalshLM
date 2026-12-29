@@ -84,7 +84,7 @@ hf download {repo(key,r)} --local-dir model
 walshlm model --backend decoded --device cpu --new-tokens 48 {args}
 ```
 
-The example decodes the projections to BF16 once on CPU. For direct packed execution on the tested ROCm setup, install the [recorded environment]({REPO}/blob/{rev}/configs/rocm.lock) and use `--backend triton --device cuda --kernel 2`. PyTorch uses the cuda device name on ROCm. A slower portable block decoder is available with `--backend cpu-reference --device cpu`.
+The example decodes the projections to BF16 once on CPU. For direct packed execution on the tested ROCm setup, install the [recorded environment]({REPO}/blob/{rev}/configs/rocm.lock) and use `--backend triton --device cuda --kernel 3`. PyTorch uses the cuda device name on ROCm. A slower portable block decoder is available with `--backend cpu-reference --device cpu`.
 
 The GGUF file needs [the WalshLM adapter]({REPO}/tree/{rev}/runtime) on llama.cpp revision `{UPSTREAM}`. Stock llama.cpp cannot read these custom types. Follow the [build and verification instructions]({REPO}/blob/{rev}/STATUS.md). Keep the original loader commit for reproducible results.
 

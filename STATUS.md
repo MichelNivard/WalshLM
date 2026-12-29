@@ -225,3 +225,7 @@ The frozen-study controller has passed its 34-step dry run and schedule tests. T
 ## Large dialogue follow-ups and dispatch
 
 Verified all nine 1.7B Instruct range contrasts and all associated NVFP4 controls. The final hybrid fit starts 7c7218f04c. See results/range-followup-SmolLM2-1.7B-Instruct.json for the mapping and ROUNDS.md for the effects. The two Instruct services now wait for their own Base selection to run recipe transfer. The service walshlm-draw-spare may run the last pending large dialogue repeat on card 1 once the small dialogue panel verifies. A blocking lock on the checkpoint, method and seed covers fitting, scoring and publication of each result. The ordinary worker rechecks every treatment, including any from the spare queue.
+
+## Packed kernel verification
+
+Run `python -m runtime.tuning --verify` and `python -m scripts.tile_stats --verify` from the study checkout. Both checks passed. Both builds completed, and each set of 210 deployed outputs matched the selected probe exactly on fresh operands. Maximum relative RMS against independent dense products was 0.00002384 in HIP and 0.002107 in Triton. All 75 additional GGML linear checks passed including 15 identity cases. See results/dispatch-hip.json, results/dispatch-triton.json and results/ggml-linear-hip-selected.json. CLI kernel 3 uses those tables. Predeclared development timing uses version 2. First Base timing case 5940f34c37 started after the GPU correctness checks. Model timings and the final task matrix remain pending.

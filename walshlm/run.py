@@ -24,7 +24,7 @@ def main():
     parser.add_argument('--backend',choices=['cpu-reference','decoded','triton'],default='cpu-reference')
     parser.add_argument('--device',choices=['cpu','cuda'],default=None)
     parser.add_argument('--new-tokens',type=int,default=128)
-    parser.add_argument('--kernel',type=int,choices=[0,1,2],default=2)
+    parser.add_argument('--kernel',type=int,choices=[0,1,2,3],default=3)
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--prompt')
     group.add_argument('--chat',action='append')

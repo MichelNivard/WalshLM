@@ -15,8 +15,8 @@ GGUF=Path('.local/gguf')
 TOPOLOGIES=('single','replicas','shard')
 SEED=20261229
 CODE=['runtime/'+p for p in ('measure.py','monitor.py','latency.py','client.py','benchmark.py','worker.cpp',
-        'walsh-hip.h','walsh-cpu.h','decode.h','adapt.py','build.sh')]+[
-        'walshlm/'+p for p in ('model.py','loader.py','packed.py','chat.py','codec.py','wide.py','page.py')]
+        'enable.py','tile.h','choices.h','walsh-hip.h','walsh-cpu.h','decode.h','adapt.py','build.sh')]+[
+        'walshlm/'+p for p in ('model.py','loader.py','tiles.py','packed.py','chat.py','codec.py','wide.py','page.py')]
 def binary():
     return Path(os.environ.get('LLAMA_BUILD','.local/range-hip'))/'bin'
 
@@ -76,7 +76,7 @@ def deployed_models(key):
         if artifact in used:continue
         used.add(artifact)
         spec=dict(key=key,label=label,manifest=revision,split='deployment',run=entry.get('run','source'))
-        out.append(dict(spec,runtime='torch',backend='bf16' if source else 'triton',version=2,
+        out.append(dict(spec,runtime='torch',backend='bf16' if source else 'triton',version=3,
                         model=str(root),artifact=artifact))
         if source:
             file=GGUF/(key+'-bf16.gguf')

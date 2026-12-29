@@ -143,6 +143,7 @@ class PackedLinear(nn.Module):
     def __init__(self,mode,blob,shape,version=1):
         super().__init__()
         self.mode=mode
+        if version not in (0,1,2,3):raise ValueError('kernel version')
         self.version=version
         self.out_features,self.in_features=shape
         tags=('nv','w4','pair','w2','d4','d4x',None)+loader.RANGED
@@ -187,10 +188,16 @@ class PackedLinear(nn.Module):
         n=self.out_features
         out=torch.empty((*x.shape[:-1],n),device=x.device,dtype=x.dtype)
         if not m: return out
-        bm=1 if m==1 and self.version!=2 else 16
-        bn,bg=(16,1) if self.version==0 else ((4,16) if bm==1 else (16,4))
+        warps=4
+        if self.version==3:
+            from .tiles import TILES
+            # Shapes with no successful alternative retain the v2 implementation.
+            bm,bn,bg,warps=TILES.get((self.mode,n,k,min(m,128)),(16,16,4,4))
+        else:
+            bm=1 if m==1 and self.version!=2 else 16
+            bn,bg=(16,1) if self.version==0 else ((4,16) if bm==1 else (16,4))
         with torch.cuda.device(x.device):
             _linear[(triton.cdiv(m,bm),triton.cdiv(n,bn))](
                 x.contiguous(),self.payload,self.steps,self.mask,self.book,out,m,n,k,
-                self.tag,self.width,bm,bn,bg)
+                self.tag,self.width,bm,bn,bg,num_warps=warps)
         return out

@@ -75,3 +75,22 @@ P="$PWD/.local/profiler/staging/opt/rocm-6.4.4"
 export PATH="$P/bin:$PATH" LD_LIBRARY_PATH="$P/lib:$ROCM_PATH/lib:${LD_LIBRARY_PATH:-}"
 ROCR_VISIBLE_DEVICES=1 python -m runtime.counters idle
 ```
+
+## Reusing and checking the selected kernels
+
+The checked-in profile inputs were captured before installing the dispatch, on commit 18de41b with the same kernels as 953e57f. For inference keep both input traces, the choice file and generated code together. The HIP build checks them before it modifies the adapted source. Set `LLAMA_TREE` and `LLAMA_BUILD` consistently. The standalone probe also needs the adapted headers. Run these checks with the study Python environment active.
+
+```bash
+export LLAMA_TREE=.local/src/llama.cpp LLAMA_BUILD=.local/build-hip
+export ROCR_VISIBLE_DEVICES=1
+python -m runtime.tuning --verify
+python -m scripts.tile_stats --verify
+python -m runtime.probe_build
+python -m runtime.dispatch_test hip
+python -m runtime.dispatch_test triton
+python -m runtime.linear_test hip --selected
+```
+
+Use a separate checkout with a fresh llama.cpp tree to repeat the randomized profiles. Move the original version of each generated file to a separate directory before replacing it. The generated outputs are `runtime/choices.h`, `walshlm/tiles.py`, `results/kernel-choices.json` and `results/kernel-sensitivity.json`. With new traces in place, run `python -m runtime.tuning` and `python -m scripts.tile_stats`, then build and check again. New timing draws can select different implementations. They are unsuitable for reproducing a specific release's numerical checks.
+
+Both implementations compare 10 formats × 7 matrix shapes × 3 input lengths. Original and matched NVFP4 use the same decoder. The default CLI kernel on ROCm is 3. In a Python program pass `version=3` to `walshlm.loader.load` for that same choice. The older function default is 1. Version 2 is the comparison used for development latency. At unprofiled input lengths below 128 the dispatch uses the previous reference implementation. Lengths 128 and above use the 128-input profile. The GPU measurements apply to the tested gfx1100 hardware. The CPU reference does not use this dispatch.

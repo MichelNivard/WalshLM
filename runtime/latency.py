@@ -65,7 +65,7 @@ def distribute(model):
     return model
 
 class TorchSession:
-    def __init__(self,path,backend,shard=False,version=2):
+    def __init__(self,path,backend,shard=False,version=3):
         import torch
         from walshlm.loader import load
         from transformers import AutoModelForCausalLM
