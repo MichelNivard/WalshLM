@@ -44,6 +44,11 @@ def check(key,device):
                     paths['ggml-'+mode]=aggregate(trial)
         for k in ('nv','pair'):
             paths[k]['contrast']=compare(rows[k],rows['bf16'])
+        from scripts.quality_tables import check_record
+        teacher=dict(method='bf16',items=rows['bf16'],summary=paths['bf16'])
+        check_record(teacher,teacher,chat)
+        for k in ('nv','pair'):
+            check_record(dict(method=k,items=rows[k],summary=paths[k],bf16=paths[k]['contrast']),teacher,chat)
         if paths['bf16']['kl']!=0:raise ValueError('teacher KL')
     return dict(key=key,dataset='development fixture',samples=len(ds),device=device,metrics=paths)
 

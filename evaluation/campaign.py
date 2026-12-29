@@ -134,7 +134,7 @@ def alias(job,source,freeze):
 def scope(freeze,stage):
     code=['campaign','freeze','tokens','inference']
     if stage in ('core','chat','deployed','judge'):code+=['core','core_run','preflight']
-    if stage in ('chat','deployed','judge'):code+=['chat_run','auxiliary']
+    if stage in ('chat','deployed','judge'):code+=['chat_run','auxiliary','sampling']
     if stage in ('deployed','judge'):code+=[stage]
     files=['evaluation/'+k+'.py' for k in code]+['configs/rocm.lock','walshlm/metrics.py',
         'walshlm/dev.py','walshlm/model.py','walshlm/loader.py','walshlm/codec.py','walshlm/wide.py',

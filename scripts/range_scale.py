@@ -91,7 +91,8 @@ def execute(key):
 
 def main(action,*keys):
     with Path('.local/range-followup.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        # A follow-up can have been started before Base draw verification. Wait for its receipt.
+        fcntl.flock(lock,fcntl.LOCK_EX)
         for key in keys:
             if key not in BIG:raise ValueError(key)
             if action=='fit':execute(key)

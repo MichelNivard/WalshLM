@@ -193,3 +193,15 @@ Both repeat panels finished. ROUNDS.md and the draft figure source in paper/draw
 A second checkout at e3975e6 rebuilt the data from pinned sources using scripts.study data --execute. All 44 array and index pairs and 20 reports matched byte for byte. The original, pre-cleaning audit also agreed except for the expected checker version. The clean audit was identical. See results/split-reproduction.json and run python -m scripts.split_proof SECOND_CHECKOUT. This is separate from the anonymous model download test.
 
 The first wide and dynamic fits are complete at all four checkpoints. The 1.7B follow-ups use scripts.range_scale. Run python -m scripts.range_changes KEY after each follow-up to compute the paired contrasts. See ROUNDS.md. Run python -m scripts.costs after refreshing the registry to summarize fit timing, including excluded fits. The outstanding benchmarks remain sealed.
+
+## Timing preparation and accounting checks
+
+The 1.7B Base 4× comparisons are complete. See results/range-changes-SmolLM2-1.7B.json. Prepare the separate Instruct follow-up using scripts.range_scale plan and fit. The local service walshlm-chat-range starts it before the Base decision. The advance services serialize any outstanding follow-up work. Neither transfer nor final testing can bypass the required decisions.
+
+The development file audit with python -m scripts.storage --preflight verified 74 files spanning all four checkpoints, both 1.7B GGUF pilot exports, and all 24 conventional quantizations. The reports in results/storage/development retain a null where no corresponding draft export was checked. After freezing and bundling use python -m scripts.storage for the final files. Use python -m scripts.quality_tables followed by the same command with --verify after collecting token intervals. The latter checker needs only the public data and the Python standard library. It has passed synthetic checks. See DECISIONS.md for the two sampling fixtures and their batch effects.
+
+## Third round completed
+
+All 24 full-model recovery fits are complete. Run python -m scripts.recovery_report and python -m scripts.chat_ablation. The 135M Base shortlist comprises two 4.5-bit candidates, one at each lower rate, and three NVFP4 fits. The larger Base shortlist comprises three candidates and two NVFP4 fits. The local advance services undertake the remaining independent draws. The new task-table checker has passed artificial multiple-choice, generation and IFEval cases. Actual locked results are still outstanding.
+
+The CPU audit and recovery evidence is described in DECISIONS.md. Run python -m scripts.test_tokens cpu with two OpenMP threads in the study environment. Use a separate output directory for comparisons with the pilot environment. See paper/refinement.py for additional plots, including the 4× calibration contrast.

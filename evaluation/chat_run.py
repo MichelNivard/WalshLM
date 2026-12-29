@@ -10,6 +10,7 @@ from .freeze import gate
 from .tokens import loaded
 from .core_run import checkpointed,save_result,mean
 from .inference import generate
+from .sampling import sample
 
 def panels():
     claimed=read(Path('results/extra-clean.json'))
@@ -80,8 +81,11 @@ def answers(engine,tok,device,root,name,rows,seed,batch_size=16):
         for start in range(0,len(requests),step):
             if Path('.local/STOP').exists():raise RuntimeError('stop requested')
             batch=requests[start:start+step]
-            results=checkpointed(lambda:generate(engine,tok,batch,device,seed=seed,batch_size=batch_size),
-                                 root/f'turn-{turn}-{start:05}.json',batch)
+            def make():
+                if seed is None:return generate(engine,tok,batch,device,batch_size=batch_size)
+                # Own-history prompts can have different lengths and hence different grouping across models.
+                return sample(engine,tok,batch,device,seed,batch_size=1 if name=='mt' else 8)
+            results=checkpointed(make,root/f'turn-{turn}-{start:05}.json',batch)
             for row,ans,request in zip(rows[start:start+step],results,batch,strict=True):
                 texts.setdefault(row[0],[]).append(ans['text'])
                 stats.append(dict(reply_stats(name,row,ans,turn),prompt_tokens=len(request['input'])))
@@ -90,9 +94,10 @@ def answers(engine,tok,device,root,name,rows,seed,batch_size=16):
     return stats,{str(k):v for k,v in texts.items()}
 
 def spec(key,label,freeze):
-    code={p:sha(p) for p in ['evaluation/chat_run.py','evaluation/auxiliary.py','evaluation/core_run.py',
+    code={p:sha(p) for p in ['evaluation/chat_run.py','evaluation/sampling.py','evaluation/auxiliary.py','evaluation/core_run.py',
               'evaluation/inference.py','evaluation/tokens.py','walshlm/model.py','walshlm/codec.py','walshlm/loader.py','walshlm/wide.py','walshlm/page.py','walshlm/variable.py']}
-    return dict(freeze=freeze,key=key,method=label,code=code,config=sha('configs/chat-eval.json'),batch_size=16)
+    return dict(freeze=freeze,key=key,method=label,code=code,config=sha('configs/chat-eval.json'),batch_size=16,
+                sample_batch={'mt':1,'behavior':8,'rewrite':8},max_sample_prompt_tokens=8192)
 
 def location(spec):
     return Path('.local/chat')/spec['key']/ident(spec)

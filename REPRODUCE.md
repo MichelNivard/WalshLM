@@ -88,3 +88,26 @@ python -m walshlm.run ".local/initial/$key/nv" --backend decoded --device cpu --
 
 Compare the SHA-256 of `packed.safetensors` with `artifact` in `results/dev/initial/KEY/nv.json`. The separate [rebuild check](results/nvfp4-preflight.json) covers all four original files and two small matched pilots. Their sources and split arrays were shared read-only. Fit directories and outputs were independent. The final matched controls require the frozen treatment index. They use their own 16-weight blocks and all 126 legal nonzero scale choices. No Walsh selector search is required.
 
+
+## Analysis outputs
+
+After the first 135M recovery sweep run the following from the reproduction checkout. The registry and fit-time report should be refreshed after the last replicates.
+
+```bash
+python -m scripts.recovery_report
+python -m scripts.chat_ablation
+python -m scripts.range_changes SmolLM2-1.7B
+python -m scripts.range_changes SmolLM2-1.7B-Instruct
+python -m scripts.costs
+```
+
+The two range reports require the corresponding large follow-ups. For the input reconstruction check, run `python -m scripts.split_proof SECOND_CHECKOUT` in the first work tree after both have completed the data phase. The historical comparison of the preliminary audit recognizes the specific checker revision used before the clean audit was introduced.
+
+To generate file accounting after the frozen exports use `python -m scripts.storage`. The two independent arithmetic checks for the final token and task panels use the Python standard library. Run each after its paired intervals are present.
+
+```bash
+python3 -m scripts.quality_tables
+python3 -m scripts.quality_tables --verify
+python3 -m scripts.task_tables
+python3 -m scripts.task_tables --verify
+```
