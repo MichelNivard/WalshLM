@@ -39,7 +39,7 @@ def files(key,rev,names):
         names=[f.rfilename for f in files if f.rfilename.endswith(('.parquet','.json','.jsonl','.zip','.py'))
               and ('train-' not in f.rfilename or key in ('openai/gsm8k','gabrielmbmb/OpenRewriteEval','HuggingFaceH4/mt_bench_prompts'))
               and (key!='mandarjoshi/trivia_qa' or f.rfilename.startswith('rc.nocontext/validation'))
-              and (key!='allenai/winogrande' or 'winogrande_xl/' in f.rfilename)]
+              and (key!='allenai/winogrande' or 'winogrande_xl/' in f.rfilename or f.rfilename=='winogrande.py')]
     entries=api.get_paths_info(key,paths=names,revision=rev,repo_type="dataset")
     by_name={f.path:f for f in entries}
     for name in names: download(key,rev,name,by_name[name])

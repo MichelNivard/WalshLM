@@ -18,3 +18,9 @@
 ## Restart
 
 Check local processes and logs in the ignored .local directory before resuming downloads. Revalidate each file on restart. GitHub personal identity verified. Hugging Face authentication was absent at preflight. Recheck before any external model write. Do not upload pilot archives, PDFs, raw examples, local paths or credentials.
+
+## Controller
+
+Run `.venv/bin/python -m walshlm.queue status` for current IDs and `.venv/bin/python -m walshlm.queue resume ID` with the original device visibility. Use `verify ID` to rehash the finished manifest and its units. The interruption, restart and corruption tests passed via `.venv/bin/python -m unittest discover -s tests -v`. The first test exposed a duplicate timestamp in event serialization. This was fixed before any research job started.
+
+The public [project](https://github.com/MichelNivard/WalshLM) was initialized at 4bf33f0. It is not a tagged release.

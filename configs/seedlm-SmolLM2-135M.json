@@ -1,0 +1,13 @@
+{
+  "job": "seedlm",
+  "weights": ".local/models/SmolLM2-135M/model.safetensors",
+  "dependencies": [
+    ".local/models/SmolLM2-135M/model.safetensors",
+    "configs/inputs.json"
+  ],
+  "B": 16,
+  "S": 128,
+  "groups": 65536,
+  "checkpoint": "SmolLM2-135M",
+  "rate": 4
+}
