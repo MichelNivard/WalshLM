@@ -22,7 +22,7 @@ esac
 cmake -S "$tree" -B "$build" -G Ninja -DGGML_NATIVE=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_OPENSSL=OFF \
     -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_UI=OFF \
     -DLLAMA_USE_PREBUILT_UI=OFF -DCMAKE_BUILD_TYPE=Release "${flags[@]}"
-cmake --build "$build" -j "${JOBS:-2}" --target llama-cli llama-server llama-bench llama-quantize
+cmake --build "$build" -j "${JOBS:-2}" --target llama-cli llama-completion llama-server llama-bench llama-quantize
 for target in worker linear; do
     g++ -O3 -std=c++17 "runtime/$target.cpp" "-I$tree/include" "-I$tree/ggml/include" "-L$bin" \
         -Wl,-rpath,'$ORIGIN' -lllama -lggml -lggml-base -o "$bin/walsh-$target"

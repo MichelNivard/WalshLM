@@ -3,7 +3,7 @@ from pathlib import Path
 import csv, json, math, sys, tempfile, time, os
 
 PARAMS=dict(seed='',keep='',metric='',passes='',weighting='',emphasis=False,prose=False,
-            variant='default',direction='nearest',radial=False,nonlinear=False,damp=0.,shrink=0.)
+            variant='default',direction='nearest',radial=False,nonlinear=False,damp=0.,shrink=0.,window='',kl='',sweep='')
 def read(path):return json.loads(path.read_bytes())
 
 def summarize(root):
