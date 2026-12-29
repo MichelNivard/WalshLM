@@ -60,7 +60,9 @@ def _block(P,Scale,Mask,Book,off,valid,MODE:tl.constexpr,R:tl.constexpr):
                 high=tl.load(P+addr+1,valid[:,None],0).to(tl.int32)
                 q=((low+(high<<8))>>(bit[None,:]%8))&511
             z=tl.load(Book+q*4+(k[None,:]&3))
-        return (_fwht(z,R)*sign*tl.load(Scale+slot)[:,None]).to(tl.bfloat16)
+        coeff=_fwht(z,R)*sign
+        gain=tl.load(Scale+slot)
+        return (coeff.to(tl.float64)*gain[:,None]).to(tl.float32).to(tl.bfloat16)
 
 @triton.jit
 def _linear(X,P,Scale,Mask,Book,Y,M,N:tl.constexpr,K:tl.constexpr,
@@ -74,9 +76,13 @@ def _linear(X,P,Scale,Mask,Book,Y,M,N:tl.constexpr,K:tl.constexpr,
     for it in range((groups+BG-1)//BG):
         g=it*BG+(r%BG)
         off=(row*groups+g)*WIDTH
-        w=_block(P,Scale,Mask,Book,off,(row<N)&(g<groups),MODE,BN*BG)
-        w=tl.reshape(w,(BN,BG*32))
         k=it*BG*32+tl.arange(0,BG*32)
+        if MODE==6:
+            # Explicit diagnostic control. No compressed representation here.
+            w=tl.load(P+n[:,None]*K+k[None,:],(n[:,None]<N)&(k[None,:]<K),0.)
+        else:
+            w=_block(P,Scale,Mask,Book,off,(row<N)&(g<groups),MODE,BN*BG)
+            w=tl.reshape(w,(BN,BG*32))
         x=tl.load(X+m[:,None]*K+k[None,:],(m[:,None]<M)&(k[None,:]<K),0.)
         if BM==1:
             acc+=tl.sum(w.to(tl.float32)*x.to(tl.float32),axis=1)[None,:]
@@ -106,7 +112,7 @@ class PackedLinear(nn.Module):
         self.register_buffer('gain',torch.tensor(scale,dtype=torch.float32))
         scales=codec.F8*scale if mode=='nv' else codec.STEPS[mode]*scale/math.sqrt(32)
         book=codec.lattice(256 if mode=='d4' else 512) if mode in ('d4','d4x') else codec.F4
-        self.register_buffer('steps',torch.tensor(scales,dtype=torch.float32),persistent=False)
+        self.register_buffer('steps',torch.tensor(scales,dtype=torch.float32 if mode=='nv' else torch.float64),persistent=False)
         self.register_buffer('mask',torch.tensor(codec.MASK,dtype=torch.int8),persistent=False)
         self.register_buffer('book',torch.tensor(book,dtype=torch.float32),persistent=False)
     @property
@@ -120,12 +126,12 @@ class PackedLinear(nn.Module):
             b=struct.pack('<f',self.gain.item())+self.payload.numpy().tobytes()
             w=codec.decode(self.mode,b).reshape(self.out_features,-1)[:,:k]
             return torch.nn.functional.linear(x,torch.tensor(w,dtype=torch.bfloat16))
-        if self.steps.dtype!=torch.float32: raise ValueError('keep step tables in FP32')
+        if self.steps.dtype!=(torch.float32 if self.mode=='nv' else torch.float64): raise ValueError('step precision changed')
         m=x.numel()//k
         n=self.out_features
         out=torch.empty((*x.shape[:-1],n),device=x.device,dtype=x.dtype)
         if not m: return out
-        bm=1 if m==1 else 16
+        bm=1 if m==1 and self.version!=2 else 16
         bn,bg=(16,1) if self.version==0 else ((4,16) if bm==1 else (16,4))
         with torch.cuda.device(x.device):
             _linear[(triton.cdiv(m,bm),triton.cdiv(n,bn))](
