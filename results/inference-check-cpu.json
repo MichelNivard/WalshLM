@@ -1,0 +1,1 @@
+{"choice_sets":3,"choices":11,"deterministic_lengths":[6,7,5],"device":"cpu","fixture":"inference mechanics","max_ll_drift":0.12891340255737305,"same_argmax":3,"seed_invariant_to_order":true,"single_ll_drift":0.0,"source":"5b1e000bf6a366cc78ae08d25ed10f25186f07f2994c9dc452c647e86a4dd03a"}

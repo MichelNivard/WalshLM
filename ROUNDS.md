@@ -37,3 +37,7 @@ Promote radial and nonlinear as separate full-model treatments to test both mech
 ### Second-round screens
 
 The 132 replay conditions in results/horizon-*.json cover 48 Base and 84 Instruct comparisons. Across the three depths, the geometric mean of the final available normalized relative errors for 135M Base pair was 0.19920 with post-norm, 0.19875 after gradient proposals, and 0.20314 with the radial term. For Instruct pair the corresponding values were 0.16571, 0.16544 and 0.17403. The attention arm raised error relative to its shuffled control for all three formats and NVFP4. Follow through on the prespecified full-model tests to check the local rankings and generated responses. No locked scores were used.
+
+### Remaining first-round results
+
+The independent Instruct run completed nine first-round treatments. At 3 bits the 32-selector arm improved the 96-case development score from 9/96 to 16/96. The paired improvement interval spanned 0 to 14.58 percentage points. Assistant perplexity moved from 3.3717 to 3.3730, agreement from 83.64% to 83.58% and accuracy from 68.47% to 68.59%. On w2 the smaller list moved generated successes from 4 to 1 while improving all three common-prefix metrics. Small discrete scores are noisy here. Include the 32-way 3-bit treatment in the draw check. The reverse repair increased perplexity on all five Instruct comparisons, including both NVFP4 controls. The 2.5-bit D4x challenger scored zero generated successes.
