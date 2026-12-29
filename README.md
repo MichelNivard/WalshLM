@@ -14,7 +14,7 @@ python -m pip install .
 python -m walshlm.smoke
 ```
 
-The smoke test creates a tiny sharded Llama locally, saves six encodings, removes the source, then checks the reference against decoded BF16. It covers cached forwards, generation and damaged files. It requires no network after installation. To run the full CPU tests, install PyArrow as well and run `bash ci/check.sh`. With a Git checkout, `bash ci/snapshot.sh HEAD` checks the committed tree independently of data caches or working changes.
+The smoke test creates a tiny sharded Llama locally, saves twelve encodings, removes the source, then checks the reference against decoded BF16. It covers cached forwards, generation and damaged files. It requires no network after installation. To run the full CPU tests, install PyArrow as well and run `bash ci/check.sh`. With a Git checkout, `bash ci/snapshot.sh HEAD` checks the committed tree independently of data caches or working changes.
 
 ## Run a packed directory
 
@@ -31,6 +31,7 @@ The default CPU reference decodes one matrix at a time. Use `--backend decoded -
 
 * [Pilot replay](results/rebuild.log) and [CPU predictions](results/replay-cpu.json) check the starting point.
 * [Development comparisons](results/development.csv) include original NVFP4, matched variants and BF16. Filter out rows marked superseded. These scores are used for tuning. The [registry](results/registry.json) records the verified fit IDs.
+* Run `python3 -m scripts.audit_public` in a public clone to recompute the three development metrics, selection scores and expected payload sizes and check file digests against the registry. This needs only Python 3.10 or later. It checks the published statistics independently of the fitting and scoring libraries. Repeating inference requires the models and evaluation data.
 * The [task preflight](results/task-preflight.json) measures coverage and hashes of prepared examples. The [supplementary screening](results/extra-clean.json) records the cleaned calibration check.
 * The [runtime instructions](runtime/README.md) cover the custom GGUF adapter and HIP build. Stock llama.cpp cannot load these experimental files. Software NVFP4 on AMD gives no evidence about native NVIDIA performance.
 

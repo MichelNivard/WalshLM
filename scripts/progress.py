@@ -36,7 +36,7 @@ def active(now):
     return sorted(current,key=lambda x:x['age_s'])
 
 def workers(now):
-    names=['curves','ranges','second','third','short','draws','promote','advance-small','advance-large',
+    names=['curves','ranges','second','third','short','draws','short-draws','promote','advance-small','advance-large',
         'advance-small-chat','advance-large-chat','judge-ranges']
     for name in names:
         path=LOG/(name+'.log')
