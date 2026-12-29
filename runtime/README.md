@@ -25,3 +25,16 @@ python -m runtime.export .local/src/llama.cpp ".local/initial/$k/w2" ".local/ggu
 ```
 
 Run the development check with `python -m runtime.check cpu` after converting all four formats (nv, w4, pair, w2) and the BF16 templates for both small checkpoints. The binary worker takes local arrays of token IDs over pipes. It is for measurement only. Source weights and a BF16 template are needed during export. The resulting GGUF embeds the tokenizer, applicable chat template, projections, scalar gains, tied matrix and norms needed for inference.
+
+## CLI and local HTTP checks
+
+The internal HIP development check ran the following commands with a single RX 7900 XT visible. Set the SDK library path as in the build. Replace the server port if in use.
+
+```bash
+export ROCR_VISIBLE_DEVICES=1
+bin=.local/build-hip/bin
+"$bin/llama-cli" -m .local/gguf/SmolLM2-135M-Instruct-pair.gguf -ngl 99 -ctk bf16 -ctv bf16 -c 512 -t 3 --no-warmup --temp 0 --seed 1729 --simple-io --single-turn --color off --no-display-prompt -n 16 -p 'What is the opposite of cold?'
+"$bin/llama-server" -m .local/gguf/SmolLM2-135M-Instruct-pair.gguf -ngl 99 -ctk bf16 -ctv bf16 -c 512 -t 3 --no-warmup --temp 0 --seed 1729 --no-webui --host 127.0.0.1 --port 9931 -np 1
+```
+
+With the standalone server closed, run `python -m runtime.smoke hip` to test with a dynamically selected loopback port and the initial models. This sends two chat turns with the first answer included in the second request, then tests Base completion with the w2 file. No external API or judge receives the inputs. The CLI test hashes its whole output including decorations and speed text, which will vary. For exact numerical checks use the worker and the separate validation results.
