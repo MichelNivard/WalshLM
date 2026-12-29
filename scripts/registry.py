@@ -4,6 +4,7 @@ import hashlib,json
 from walshlm.queue import Run,atomic,read,sha,ident
 
 def registry():
+    excluded=read(Path('results/superseded.json'))
     records={}
     for path in sorted(Path('.local/grid').glob('*/*/*.json')):
         item=read(path)
@@ -21,7 +22,7 @@ def registry():
         stats=[v['metrics'] for v in r.done]
         if len(stats)!=end['result']['layers']:raise ValueError('layer coverage')
         cfg={k:v for k,v in r.cfg.items() if k not in ('dependencies','source')}
-        obj=dict(experiment=path.stem,config=cfg,manifest=end['manifest'],python=r.spec['python'],
+        obj=dict(experiment=path.stem,superseded=rid in excluded,config=cfg,manifest=end['manifest'],python=r.spec['python'],
                  files={Path(k).name:v for k,v in r.spec['files'].items()},devices=[s['device'] for s in starts],
                  git=[s['revision'] for s in starts],seconds=end['time']-starts[0]['time'],eval_sha256=sha(summary),
                  artifact_sha256=record['artifact'],layers=len(stats),peak_allocated=max(m['peak'] for m in stats),

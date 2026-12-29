@@ -10,9 +10,11 @@ MODES=('nv','w2','pair','w4')
 def panel(key):
     root=Path('.local/grid')/key
     result={}
-    for phase in ('cross','extend'):
+    excluded=read(Path('results/superseded.json'))
+    for phase in ('cross','recheck','extend'):
         for f in (root/phase).glob('*.json'):
             x=read(f)
+            if x['id'] in excluded:continue
             p=Path('results/dev/fitted')/key/(x['id']+'.json')
             if x['result_sha']!=sha(p):raise ValueError(x['id'])
             r=x['recipe']
@@ -67,7 +69,7 @@ def analyze(key):
     return report
 
 def execute(key):
-    from scripts.stream import process
+    from scripts.recheck import process
     while True:
         r=analyze(key)
         if not r['cross_complete']:raise ValueError('finish the 64 cells first')

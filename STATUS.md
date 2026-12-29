@@ -73,3 +73,21 @@ The 1.7B Instruct input passed its upstream SHA-256. Run `python -m scripts.coal
 Run `python -m scripts.stream SmolLM2-135M SmolLM2-135M-Instruct SmolLM2-1.7B SmolLM2-1.7B-Instruct` to repeat the eight parity checks and two NVFP4 layer probes in results/stream-probe-*.json. The large NVFP4 reference fits start with `python -m scripts.anchors SmolLM2-1.7B SmolLM2-1.7B-Instruct`. The user service walshlm-anchors runs this serially on the first card. Later matches depend on the selected student treatments. Separate initial large BF16 and original NVFP4 measurements are in results/dev/initial. Use `python -m scripts.trajectory KEY` to check the crossed corners and paired evidence for extensions, and add `--execute` only after all 64 crossed trials verify.
 
 To reproduce the prompt oracle after downloading pinned task inputs and tokenizers, use `python -m evaluation.setup` and `python -m evaluation.preflight` from the ROCm environment. The optional `--verify-only` skips installation and was tested with the local checkout. The cross-check covers 176 prompts, 236 tokenized pairs and 1,100 synthetic scores or scorer calls. IFEval uses the reference scorer directly. The full prompt preflight counted 49,711 Base and 35,831 Instruct prompts with no context truncations. No model predictions were made. See results/prompt-check.json and results/task-preflight.json.
+
+## Calibration correction and additional tasks
+
+Rebuild the supplementary check in order with the following commands after preparing the primary small and large inputs, variants and continuations. The first overlap audit is retained as historical evidence.
+
+```bash
+python -m evaluation.auxiliary
+python -m evaluation.extra_check
+python -m scripts.clean_chat SmolLM2-135M-Instruct SmolLM2-1.7B-Instruct
+python -m evaluation.extra_check --clean
+python -m scripts.recheck --mark
+python -m scripts.recheck --probe
+python -m scripts.recheck
+```
+
+The corrected 131,072-token 135M Instruct probes each fit one whole layer. The new panel contains 82,064 assistant tokens. Use scripts.recheck.process for subsequent full trials so larger Instruct draws are routed through the updated inputs. The former 24 scores have a superseded flag in the registry and summary, and scripts.trajectory excludes them. The 1.7B matched 1× draws use unchanged prefixes. The two local supervised services for additional fits are walshlm-anchors and walshlm-recheck. The commands to relaunch the latter two on this workstation are `python -m scripts.temperatures card1 scripts.anchors SmolLM2-1.7B SmolLM2-1.7B-Instruct` with device 0 visible and `python -m scripts.temperatures card2 scripts.recheck` with device 1 visible. Check local card names first. The first large Base anchor has ID cbdb1f424f917e6f0bc8737f426150ae524090d066d28680bd2f25457e7c2868.
+
+The second-round screen uses `python -m scripts.horizon SmolLM2-135M SmolLM2-135M-Instruct`. It replays the fixed prefix and two available frozen suffix blocks, separately on calibration and development. Repeat the 16 unit tests via `python -m unittest discover -s tests -v`.

@@ -8,6 +8,7 @@ def read(path):return json.loads(path.read_bytes())
 
 def summarize(root):
     key=root.name
+    excluded=read(Path('results/superseded.json'))
     rows=[]
     for p in list((Path('results/dev/initial')/key).glob('*.json'))+list(root.glob('*/*.json')):
         record=read(p)
@@ -34,7 +35,7 @@ def summarize(root):
         g=item['generated_scores']
         rows.append([key,*info,t['n'],t['perplexity'],t['agreement_pct'],t['accuracy_pct'],item['primary'],
                     *[g.get(s,'NA') for s in ['constraints','rewrite','memory']],rid,item['artifact'],p.parent.name if cfg else 'initial',
-                    *[cfg.get(k,v) for k,v in PARAMS.items()]])
+                    *[cfg.get(k,v) for k,v in PARAMS.items()],int(rid in excluded)])
     def priority(r):
         return (['BF16','original NVFP4','paper SeedLM'].index(r[1]) if r[1] in ('BF16','original NVFP4','paper SeedLM') else 4,
                 r[2],r[3],r[4],r[1],r[17],r[15])
@@ -42,14 +43,14 @@ def summarize(root):
 
 def main():
     header=['checkpoint','method','A','B','norm_mix','projection_bytes','fit_wall_s','n','perplexity','BF16_agreement_pct',
-            'next_token_accuracy_pct','selection_score','constraints','rewrite','memory','run_id','artifact_sha256','stage',*PARAMS]
+            'next_token_accuracy_pct','selection_score','constraints','rewrite','memory','run_id','artifact_sha256','stage',*PARAMS,'superseded']
     allrows=[]
     for key in sorted(Path('results/dev/initial').glob('SmolLM2-*')):
         root=Path('.local/grid')/key.name
         rows=summarize(root)
         if not any(r[1]=='original NVFP4' for r in rows):raise ValueError('missing comparator')
         allrows.extend(rows)
-        print(root.name,sum(r[17]=='cross' for r in rows),'of 64 cross,',len(rows),'total including controls')
+        print(root.name,sum(r[17] in ('cross','recheck') and not r[-1] for r in rows),'of 64 cross,',len(rows),'total including controls')
     out=Path('results/development.csv')
     if not allrows:raise ValueError('no results')
     with out.with_suffix('.tmp').open('w',newline='') as f:
