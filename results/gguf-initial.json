@@ -1,0 +1,98 @@
+[
+  {
+    "file": "SmolLM2-135M-Instruct-nv.gguf",
+    "sha256": "c872aa134cef9804f9cf017371d23a34f5679333f69490535a1d81992f7d9798",
+    "mode": "nv",
+    "matrices": 210,
+    "projection_bytes": 59720520,
+    "file_bytes": 118287264,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1803096,
+    "file_bits_per_parameter": 7.03488871665532,
+    "round_trip": true
+  },
+  {
+    "file": "SmolLM2-135M-Instruct-pair.gguf",
+    "sha256": "80b7ec5c8d8ddbfb88b6d1b378e270e129443b66ce0f30294e54f282fea9f7de",
+    "mode": "pair",
+    "matrices": 210,
+    "projection_bytes": 39813960,
+    "file_bytes": 98380704,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1803096,
+    "file_bits_per_parameter": 5.850987512114633,
+    "round_trip": true
+  },
+  {
+    "file": "SmolLM2-135M-Instruct-w2.gguf",
+    "sha256": "28ab035aab4d41a54a313a93fb07991d7941b508a2755bf8083f146857456e23",
+    "mode": "w2",
+    "matrices": 210,
+    "projection_bytes": 33178440,
+    "file_bytes": 91745184,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1803096,
+    "file_bits_per_parameter": 5.456353777267738,
+    "round_trip": true
+  },
+  {
+    "file": "SmolLM2-135M-Instruct-w4.gguf",
+    "sha256": "ad80481c53ab7f1994d56376a482e4f7119128d8903ed344c7e359563ee45481",
+    "mode": "w4",
+    "matrices": 210,
+    "projection_bytes": 59720520,
+    "file_bytes": 118287264,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1803096,
+    "file_bits_per_parameter": 7.03488871665532,
+    "round_trip": true
+  },
+  {
+    "file": "SmolLM2-135M-nv.gguf",
+    "sha256": "8d71c1578ee4928da060bfdca18b6998aadfec02a93cd3743a9f3681165b9d9c",
+    "mode": "nv",
+    "matrices": 210,
+    "projection_bytes": 59720520,
+    "file_bytes": 118286368,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1802200,
+    "file_bits_per_parameter": 7.0348354289210615,
+    "round_trip": true
+  },
+  {
+    "file": "SmolLM2-135M-pair.gguf",
+    "sha256": "99391b62dae7d6641a572586d9b59ca9ea64e7df2748554965873726a30fe370",
+    "mode": "pair",
+    "matrices": 210,
+    "projection_bytes": 39813960,
+    "file_bytes": 98379808,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1802200,
+    "file_bits_per_parameter": 5.850934224380375,
+    "round_trip": true
+  },
+  {
+    "file": "SmolLM2-135M-w2.gguf",
+    "sha256": "13aee291071726a1b6b3902ea23cf678c63e16b0733919222c161d2fa1858671",
+    "mode": "w2",
+    "matrices": 210,
+    "projection_bytes": 33178440,
+    "file_bytes": 91744288,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1802200,
+    "file_bits_per_parameter": 5.45630048953348,
+    "round_trip": true
+  },
+  {
+    "file": "SmolLM2-135M-w4.gguf",
+    "sha256": "d7094c4e2e75ea0cbc34456d34d11abe12944fe9876e65b2de4b00d8146ae421",
+    "mode": "w4",
+    "matrices": 210,
+    "projection_bytes": 59720520,
+    "file_bytes": 118286368,
+    "other_tensor_bytes": 56763648,
+    "metadata_and_padding": 1802200,
+    "file_bits_per_parameter": 7.0348354289210615,
+    "round_trip": true
+  }
+]

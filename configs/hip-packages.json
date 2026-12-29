@@ -1,0 +1,127 @@
+{
+  "rocm-core": {
+    "Filename": "pool/main/r/rocm-core/rocm-core_6.4.4.60404-129~24.04_amd64.deb",
+    "SHA256": "c4e79dafa1aec6dfb500218ee5811161f3b9cb59c154fa415f222c362de4041f",
+    "Size": "14244"
+  },
+  "rocm-cmake": {
+    "Filename": "pool/main/r/rocm-cmake/rocm-cmake_0.14.0.60404-129~24.04_amd64.deb",
+    "SHA256": "6f1e4ea380bdbbe8e9dad1efbf9cf7f758ed185456cfadf082967715034ebf2b",
+    "Size": "24820"
+  },
+  "hsa-rocr": {
+    "Filename": "pool/main/h/hsa-rocr/hsa-rocr_1.15.0.60404-129~24.04_amd64.deb",
+    "SHA256": "1289b8def423d6717811325e1d8bdcef4211b03f0efc21a5d1db934074b693e2",
+    "Size": "1416492"
+  },
+  "hsa-rocr-dev": {
+    "Filename": "pool/main/h/hsa-rocr-dev/hsa-rocr-dev_1.15.0.60404-129~24.04_amd64.deb",
+    "SHA256": "4b41b0a8cfa17f69383336f827bba51fb8cc37079ff465c96dc746bd6367a04f",
+    "Size": "135560"
+  },
+  "rocminfo": {
+    "Filename": "pool/main/r/rocminfo/rocminfo_1.0.0.60404-129~24.04_amd64.deb",
+    "SHA256": "e473c66d823a334505c11ff90e38e2b9426fa39d6266355ad0f8263aa637935f",
+    "Size": "28196"
+  },
+  "rocprofiler-register": {
+    "Filename": "pool/main/r/rocprofiler-register/rocprofiler-register_0.4.0.60404-129~24.04_amd64.deb",
+    "SHA256": "fa39ac3340fc77507c23ee58f42ada12ed53798bf406f4c6ce14c6702f4e01b9",
+    "Size": "233566"
+  },
+  "hip-dev": {
+    "Filename": "pool/main/h/hip-dev/hip-dev_6.4.43484.60404-129~24.04_amd64.deb",
+    "SHA256": "bcbc87aae32ad00db72b33e0b67a66bbfe963d8a248e1ac3600d5ae3076916af",
+    "Size": "328008"
+  },
+  "hip-runtime-amd": {
+    "Filename": "pool/main/h/hip-runtime-amd/hip-runtime-amd_6.4.43484.60404-129~24.04_amd64.deb",
+    "SHA256": "eb3523f4d8253f427d1731dfac5c0475442eb6c6952cf0cde8d03c2752e6418e",
+    "Size": "12228048"
+  },
+  "hipcc": {
+    "Filename": "pool/main/h/hipcc/hipcc_1.1.1.60404-129~24.04_amd64.deb",
+    "SHA256": "2181c2dc369865c1169a56a98985b15624f3337599e1de5ddeca970aa70cae6a",
+    "Size": "226364"
+  },
+  "hipblas-dev": {
+    "Filename": "pool/main/h/hipblas-dev/hipblas-dev_2.4.0.60404-129~24.04_amd64.deb",
+    "SHA256": "bff1dd062923e3aa73e2caca2bb558ea6d5d8295047980a4226e29e029bcbca0",
+    "Size": "98338"
+  },
+  "rocblas-dev": {
+    "Filename": "pool/main/r/rocblas-dev/rocblas-dev_4.4.1.60404-129~24.04_amd64.deb",
+    "SHA256": "7bc8f76f68c80c9001214ac129b1b7b8165afb973f3f4ed4e80d69931d06e098",
+    "Size": "98638"
+  },
+  "hipblas-common-dev": {
+    "Filename": "pool/main/h/hipblas-common-dev/hipblas-common-dev_1.0.0.60404-129~24.04_amd64.deb",
+    "SHA256": "dabf9c26bf3c2fe31150415cb729233c7f14f31e56cc96c8331ec4b9d2d93553",
+    "Size": "5768"
+  },
+  "hipblaslt-dev": {
+    "Filename": "pool/main/h/hipblaslt-dev/hipblaslt-dev_0.12.1.60404-129~24.04_amd64.deb",
+    "SHA256": "4a14446cc4c61c63b9c9db6cc6c8a923e6f5cb7a1b1ede2e5b94976d4fb54115",
+    "Size": "27016"
+  },
+  "rocprim-dev": {
+    "Filename": "pool/main/r/rocprim-dev/rocprim-dev_3.4.1.60404-129~24.04_amd64.deb",
+    "SHA256": "16232aefe3872478636749d3b53716e75c0637f9f449ea476aa8bfbd5e8bd3ba",
+    "Size": "277658"
+  },
+  "rocthrust-dev": {
+    "Filename": "pool/main/r/rocthrust-dev/rocthrust-dev_3.3.0.60404-129~24.04_amd64.deb",
+    "SHA256": "9ac588576ba1ffbddabb586a061c7b25eef6303a539d523ab68bb0d27001a105",
+    "Size": "422790"
+  },
+  "hipcub-dev": {
+    "Filename": "pool/main/h/hipcub-dev/hipcub-dev_3.4.0.60404-129~24.04_amd64.deb",
+    "SHA256": "ffe506409d8ae4f8b61fff8c437658d3ca5a9e66ac511ddba498feae454e5639",
+    "Size": "79352"
+  },
+  "rocm-device-libs": {
+    "Filename": "pool/main/r/rocm-device-libs/rocm-device-libs_1.0.0.60404-129~24.04_amd64.deb",
+    "SHA256": "e41fd9c965268a552528811f96e561b0bd6bc9fa994f8501c0fca3b84c9c102a",
+    "Size": "718670"
+  },
+  "roctracer": {
+    "Filename": "pool/main/r/roctracer/roctracer_4.1.60404.60404-129~24.04_amd64.deb",
+    "SHA256": "978f5cf87227e41fdee5c1cd385766d906da52210c2b1b9d33be950cb71b1ced",
+    "Size": "523626"
+  },
+  "roctracer-dev": {
+    "Filename": "pool/main/r/roctracer-dev/roctracer-dev_4.1.60404.60404-129~24.04_amd64.deb",
+    "SHA256": "cb0bd7fb155c07422424533a1b0cee9830662c9389c2efb3ffb031b46cd3d2b9",
+    "Size": "515682"
+  },
+  "hipblas": {
+    "Filename": "pool/main/h/hipblas/hipblas_2.4.0.60404-129~24.04_amd64.deb",
+    "SHA256": "5b73b7dceed71d0e758447f04d2b54617137f504274b59d0b2dfb777d85a569d",
+    "Size": "167410"
+  },
+  "comgr": {
+    "Filename": "pool/main/c/comgr/comgr_3.0.0.60404-129~24.04_amd64.deb",
+    "SHA256": "673597bcada76ea20d030de9249ee01454228be1c1d33f4944e1132c1101657a",
+    "Size": "57884762"
+  },
+  "rocm-llvm": {
+    "Filename": "pool/main/r/rocm-llvm/rocm-llvm_19.0.0.25224.60404-129~24.04_amd64.deb",
+    "SHA256": "89a89ce3420f817f75a99ddec8ec0054a28ab86d553f0b1b6618518cf5eca17e",
+    "Size": "361003116"
+  },
+  "rocblas": {
+    "Filename": "pool/main/r/rocblas/rocblas_4.4.1.60404-129~24.04_amd64.deb",
+    "SHA256": "eb14ae52de1a9818a7f450f80b0a6c2f0b633a0237ed079a484faa8e64ad5128",
+    "Size": "127735756"
+  },
+  "hipblaslt": {
+    "Filename": "pool/main/h/hipblaslt/hipblaslt_0.12.1.60404-129~24.04_amd64.deb",
+    "SHA256": "a6241a34577ec98e1ce5bfe9ee1ae3d10c68988468b2c091e8ecff44a1ec5b12",
+    "Size": "635424032"
+  },
+  "rocsolver": {
+    "Filename": "pool/main/r/rocsolver/rocsolver_3.28.2.60404-129~24.04_amd64.deb",
+    "SHA256": "191e7f8e9ec8a5aaedc94c445da948ed99d9ccab4b0f3a787a15f76dd5b0d900",
+    "Size": "694726156"
+  }
+}

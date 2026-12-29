@@ -42,3 +42,14 @@ The actual small-model packed probe found greedy drift for w2 Instruct. Identica
 ## Calibration jobs
 
 The layer-checkpointed study entry point is `python -m scripts.grid KEY cross` in the ROCm environment, with one discrete device visible to each worker. Repeating the invocation validates existing results before proceeding to incomplete runs. Worker 0 uses SmolLM2-135M and worker 1 uses SmolLM2-135M-Instruct. The cross comprises 64 recipes each, including matched NVFP4. Re-run the same entry point after interruption to complete both fitting and scoring. Do not mix regenerated dependency hashes.
+
+The local supervisor adopts existing grid workers by working directory and exact job arguments. In the ROCm environment, run `python -u -m scripts.supervise` once for both 135M checkpoints. It checks outputs, restarts missing experiments, continues through objective and chat controls, and reports a ten-minute log stall in each supervisor JSON. Creating `.local/STOP` stops dispatch at the next job boundary. Investigate stalls before restarting. Local unit name on this host is walshlm-small.
+
+The initial public grid snapshot covers 34 verified development fits (18 Base and 16 Instruct). Use `python scripts/summary.py` and `python -m scripts.registry` to refresh results/development.csv and results/registry.json. Selected rows have individual files in results/dev/fitted. These are exploratory numbers. Both first corners are complete. No seed selection, final scoring or release claim follows from these rows. ROUNDS.md records the first adaptive hypotheses.
+
+## Packed runtime probes
+
+Run `python -m runtime.adapt .local/src/llama.cpp` once on the pinned clean checkout, then `bash runtime/build.sh cpu`. The unmodified upstream runtime does not support these files. The GGUF writer consumes a BF16 GGUF template from the matching source and a self-contained packed directory. Example commands are in runtime/README.md. The initial exported files all passed exact round trips (results/gguf-initial.json).
+
+* `python -m runtime.linear_test cpu` checked six layouts and 30 combinations of shape, batch and format (results/ggml-linear-cpu.json). Exact recovery on 12,582,912 fixture weights at the declared near-zero tolerance. Maximum relative RMS across all cases was 4.23e-7.
+* `python -m runtime.check cpu` ran a 96-position development fragment per checkpoint, using four cached updates. See results/probe-ggml-cpu-*.json. Logit relative RMS versus Transformers CPU ranges from 1.52% to 3.73%, exceeding the flag threshold on eight of ten paths, including both BF16 models. No top-1 changes above margin 0.5. The tiny samples diagnose drift only. HIP validation is pending.
