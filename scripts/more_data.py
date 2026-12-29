@@ -10,8 +10,9 @@ from walshlm.split import Filter,protect,stable,file,rows,calibration_docs,parti
 from walshlm.queue import atomic,read,sha
 from walshlm.chat import render,dev_cases
 
-def save(key,name,records,reject):
-    dest=Path('.local/variants')/key/(name+'.npy')
+def save(key,name,records,reject,seed=1729):
+    root=Path('.local/variants') if seed==1729 else Path('.local/auxdraws')/str(seed)
+    dest=root/key/(name+'.npy')
     dest.parent.mkdir(exist_ok=True,parents=True)
     data=np.concatenate([a for _,a in records])
     tmp=dest.with_suffix('.partial')
@@ -20,6 +21,7 @@ def save(key,name,records,reject):
     tmp.replace(dest)
     stats=dict(key=key,name=name,input_tokens=len(data),assistant=int(data[:,1].sum()),examples=len(records),
                sha256=sha(dest),removals=dict(reject),sources=dict(Counter(r['source'] for r,a in records)))
+    if seed!=1729:stats['seed']=seed
     atomic(dest.with_suffix('.json'),dict(rows=[r for r,a in records],stats=stats))
     print(stats,flush=True)
     return stats
@@ -58,30 +60,30 @@ def protect_existing(key):
         raise ValueError('duplicate draw')
     return index,{r['origin'] for r in blocked},{r['sha'] for r in blocked}
 
-def build_base(key,tok,index,seen,hashes):
+def build_base(key,tok,index,seen,hashes,seed=1729):
     reports=[]
     for name,length,count in [('long',4096,2),('extension',1024,86)]:
         data=[]
         removals=Counter()
         for d in (('wiki','python') if name=='long' else ('wiki','python','cosmo')):
-            r,reject=gather(key,tok,index,seen,d,'cal',1729,{length:count})
+            r,reject=gather(key,tok,index,seen,d,'cal',seed,{length:count})
             for e,_ in r:
                 if e['sha'] in hashes:raise ValueError('duplicate document')
                 hashes.add(e['sha'])
             data.append(r)
             removals.update(reject)
         merged=list(itertools.chain(*zip(*data)))
-        reports.append(save(key,name,merged,removals))
+        reports.append(save(key,name,merged,removals,seed))
     from walshlm.data import calibration
-    short=[(r,a) for r,a in calibration(key,1729,12288) if r['source'] in ('wiki','python')]
+    short=[(r,a) for r,a in calibration(key,seed,12288) if r['source'] in ('wiki','python')]
     assert sum(len(a) for r,a in short)==8192
-    reports.append(save(key,'short',short,Counter()))
+    reports.append(save(key,'short',short,Counter(),seed))
     return reports
 
-def build_chat(key,tok,index,seen,hashes):
+def build_chat(key,tok,index,seen,hashes,seed=1729):
     src='HuggingFaceTB/'+('smol-smoltalk' if '135M' in key else 'smoltalk')
     source=source_data(src,'train')
-    rng=np.random.default_rng(1729)
+    rng=np.random.default_rng(seed)
     group={'long':[],'extension':[]}
     reject=Counter()
     n=Counter()
@@ -132,7 +134,7 @@ def build_chat(key,tok,index,seen,hashes):
         group[name].append((dict(source=r.get('source') or src,row=i,sha=text,origin=origin,tokens=len(d.ids),
             assistant=int(d.assistant.sum()),turns=int(d.ends.sum())),
             np.stack([d.ids,d.assistant,d.starts,d.ends],1).astype('i')))
-    return [save(key,k,v,reject) for k,v in group.items()]
+    return [save(key,k,v,reject,seed) for k,v in group.items()]
 
 def run(key):
     tok=AutoTokenizer.from_pretrained(Path('.local/models')/key,local_files_only=True)

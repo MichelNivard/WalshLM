@@ -40,11 +40,16 @@ def ensure(key,sig,seed,stage='replicate'):
         prefix=ensure(key,warm,seed,stage)
         cfg=plan(key,sig['mode'],sig['window'],sig['kl'],seed=seed,precursor=prefix)
     elif sig['mode'] in RANGED:cfg=wide_fit.plan(key,opts)
-    else:cfg=recheck.plan(key,opts)
+    else:
+        from walshlm.auxfit import plan as auxplan
+        cfg=auxplan(recheck.plan(key,opts))
     if c.signature(cfg)!=sig:raise ValueError('treatment drift')
     task=ident([key,sig,seed])
     dest=Path('.local/grid')/key/stage/(stage+'-'+task+'.json')
     start=time.time()
+    if max(sig['A'],sig['B'])>=32:
+        from scripts.trajectory import capacity
+        capacity(max(sig['A'],sig['B']))
     run=launch(cfg)
     rid=run.path.name
     print('independent fit',key,seed,rid,sig,flush=True)

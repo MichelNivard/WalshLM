@@ -43,7 +43,9 @@ def swaps(key):
                 ordinary_selectors_or_codes_changed=int((~ext&different).sum()),extended=len(pos),
                 extended_payload_changed=int((ext&different).sum()),exponents=np.bincount(slots[pos]-16,minlength=12).tolist()))
             if len(pos):
-                before=codec.decode('w4',original[:4].tobytes()+v[pos].tobytes())
+                # A single-row BLAS matvec changes the order of near-zero cancellation.
+                # Use the same full matrix dimensions as the stored model loader.
+                before=codec.decode('w4',original.tobytes())[pos]
                 after=wide.decode('w4',new[:4].tobytes()+w[pos].tobytes())
                 replace[name]=(torch.tensor(pos),torch.tensor(before,dtype=torch.float).bfloat16(),
                                torch.tensor(after,dtype=torch.float).bfloat16())

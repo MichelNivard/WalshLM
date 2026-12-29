@@ -22,6 +22,11 @@ def start(which):
             wait_for('completed large pilot controls',lambda:verified(BIG[0],'pilot',6) and verified(BIG[1],'pilot',9))
             run(card,12,'replicate','short',*BIG)
             if not all(verified(k,'short',3) for k in BIG):raise ValueError('large transfer')
+        elif which=='range-chat':
+            wait_for('reciprocal Base swaps',lambda:all(Path('results/intervention-'+BIG[0]+'-'+label+'.json').exists()
+                for label in ('inject','restore')))
+            wait_for('wide Instruct census',lambda:Path('results/range-quality-'+BIG[1]+'.json').exists())
+            run(card,10,'intervention','measure',BIG[1])
         elif which=='draws':
             wait_for('finished small Instruct calibration arms',lambda:verified(SMALL[1],'chat',16))
             wait_for('lower-memory large scoring',lambda:verified(BIG[1],'pilot',9))
