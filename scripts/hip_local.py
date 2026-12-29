@@ -1,8 +1,10 @@
 """Extract the pinned AMD development packages under the workspace without system changes."""
 import hashlib,json,subprocess,sys
 from pathlib import Path
-index=json.loads(Path('configs/hip-packages.json').read_text())
-root=Path('.local/hip')
+profile='--profiler' in sys.argv
+if profile:sys.argv.remove('--profiler')
+index=json.loads(Path('configs/profiler-packages.json' if profile else 'configs/hip-packages.json').read_text())
+root=Path('.local/profiler' if profile else '.local/hip')
 root.mkdir(parents=True,exist_ok=True)
 for name,meta in index.items():
     if len(sys.argv)>1 and name not in sys.argv[1:]: continue

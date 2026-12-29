@@ -1,0 +1,17 @@
+{
+  "hsa-amd-aqlprofile": {
+    "Filename": "pool/main/h/hsa-amd-aqlprofile/hsa-amd-aqlprofile_1.0.0.60404-129~24.04_amd64.deb",
+    "SHA256": "c762e65c94e27547e77828a64650e81387423256049cca2d926dc1d5fe85059d",
+    "Size": "519040"
+  },
+  "rocprofiler-sdk": {
+    "Filename": "pool/main/r/rocprofiler-sdk/rocprofiler-sdk_0.6.0-129~24.04_amd64.deb",
+    "SHA256": "9bb7e73d2852274a307d06d3cacc3b4b41f859791f49dd717efb6a2e6c6b5953",
+    "Size": "4477060"
+  },
+  "rocprofiler-sdk-roctx": {
+    "Filename": "pool/main/r/rocprofiler-sdk-roctx/rocprofiler-sdk-roctx_0.6.0-129~24.04_amd64.deb",
+    "SHA256": "b3f22aac00e9c0f02027ec7de07e078321cf27ed22cf9f5b77d73de73cc94827",
+    "Size": "199408"
+  }
+}

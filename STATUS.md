@@ -175,3 +175,9 @@ All six large wide pilots finished on the first calibration draw. The large dyna
 Both large preflight GGUFs passed CLI and authenticated loopback server tests on HIP and CPU. Run python -m runtime.release_smoke hip --preflight with one visible card, then substitute cpu. Results are in results/interfaces/rehearsal. All first answers matched between CLI and server within each backend after trimming whitespace. The server used the native inputs in both chat turns. Both answers terminated naturally on CPU and GPU. Final release checks omit --preflight. The checks verify interfaces separately from benchmark quality.
 
 The CPU workflow now includes python -m scripts.audit_public to independently recompute the public development results. It checked the 349 fit records from d0f9dd6, including the 24 excluded runs. The public GitHub commit status for that tree also passed.
+
+## Calibration and kernel diagnostics
+
+All six large 32-selector pilots are complete. Both small third-round screens and supplementary step-size checks finished. See ROUNDS.md, results/multi-screen-*.json and results/gradient-screen-*.json. The first large dynamic fits at 4.5 bits are complete for Base and Instruct. For the storage and squared-error audit run python -m scripts.range_census KEY after scripts.range_report. The input file inventory is configs/data-files.json. Use python -m scripts.materials verify in a prepared checkout.
+
+The pre-cache source access checks passed 135 cases. The profiler returned zero counts on a known transfer while the GPUs were in use. See results/hip-source-traffic.json and results/traffic-counter-busy.json. Repeat runtime.counters idle and run both tile profiles before applying runtime.tuning. All clocks and power settings remain at system defaults.

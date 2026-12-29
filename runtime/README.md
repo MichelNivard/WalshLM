@@ -38,3 +38,40 @@ bin=.local/build-hip/bin
 ```
 
 With the standalone server closed, run `python -m runtime.smoke hip` to test with a dynamically selected loopback port and the initial models. This sends two chat turns with the first answer included in the second request, then tests Base completion with the w2 file. No external API or judge receives the inputs. The CLI test hashes its whole output including decorations and speed text, which will vary. For exact numerical checks use the worker and the separate validation results.
+
+## Packaged model checks
+
+The larger rehearsal uses the completion binary for Base, the chat CLI for Instruct and a temporary loopback HTTP server with a fresh random API key. Each process must assign all 24 layers to the requested backend. The test hashes the actual CLI answer with leading and trailing whitespace removed, checks the server's template bytes and token IDs against the packaged tokenizer and requests a follow-up that includes the server's first answer. A termination at the token cap is recorded separately from an end-of-turn stop. Run from the project root after preparing the packages.
+
+```bash
+export HF_HUB_OFFLINE=1
+LLAMA_BUILD=.local/build-cpu python -m runtime.release_smoke cpu --preflight
+LLAMA_BUILD=.local/build-hip ROCR_VISIBLE_DEVICES=1 python -m runtime.release_smoke hip --preflight
+```
+
+Omit `--preflight` for the six release packages. The alternative experiment build paths are `.local/range-cpu` and `.local/range-hip`. See [the interface records](../results/interfaces) for digests, prompts by hash, token counts, finish reasons and placement. These checks do not rate answer quality.
+
+## Profiling without power changes
+
+Run the following on an otherwise idle workstation with the matching HIP SDK and the pinned extension applied. The microbenchmarks generate their own inputs. The instrumented version counts every packed byte and FP32 input read by every participating lane. It adds device-side counters and checks outputs against the uninstrumented kernels. It runs separately from all timing comparisons. Hardware can combine simultaneous requests or satisfy them in cache. The arrays of counts measure source-level access and reuse.
+
+```bash
+export LLAMA_TREE=.local/src/llama.cpp
+export ROCR_VISIBLE_DEVICES=1
+python -m runtime.probe_build
+python -m runtime.probe check
+python -m runtime.access build
+python -m runtime.access trace
+python -m runtime.triton_profile check
+python -m runtime.probe profile
+python -m runtime.triton_profile profile
+```
+
+The optional hardware counter test extracts three AMD packages under the workspace. It uses six copies with 128 MiB of known data per direction and verifies every destination word. It checks read transaction sizes and wave counts before interpreting the measurements. The profiler may warn about the unsupported integrated GPU while profiling a discrete card. See [AMD’s profiling documentation](https://rocm.docs.amd.com/projects/rocprofiler-sdk/en/latest/how-to/using-rocprofv3.html) for the limitations of performance monitors on RDNA 3 under automatic power management. Preserve machine settings and report any failed validation.
+
+```bash
+python -m scripts.hip_local --profiler
+P="$PWD/.local/profiler/staging/opt/rocm-6.4.4"
+export PATH="$P/bin:$PATH" LD_LIBRARY_PATH="$P/lib:$ROCM_PATH/lib:${LD_LIBRARY_PATH:-}"
+ROCR_VISIBLE_DEVICES=1 python -m runtime.counters idle
+```
