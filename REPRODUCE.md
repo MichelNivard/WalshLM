@@ -124,3 +124,20 @@ python3 -m scripts.chat_tables --verify
 All three arithmetic checks read the public results tree. A missing interval is inapplicable when the denominator is zero. The token columns in the task and generated response tables refer to the primary common-prefix panel at each checkpoint. The original columns always refer to the weight-only NVFP4 reference. On the MT-Bench sheet, order reversals are a subset of disagreements. Invalid votes are counted separately. Category and history results are descriptive. The scripts validate aggregates, coverage, input digests and recorded interval estimates. Recompute the draws from the item statistics via `evaluation.interval_run` in the reproduction checkout. Raw replies and judge text stay local.
 
 After both 1× range panels use `python -m scripts.range_overlap 135M 1.7B` to decode the scale headers of all 24 corresponding packed files and compare the selected positions between Base and Instruct. This is separate from the test of recipe transfer. The conditional Jaccard measure excludes the very large unmarked background. The independent extractor has an exhaustive selector check and page tests in tests/test_overlap.py.
+
+## Frozen runs on two cards
+
+Run from the study environment with both cards free of other compute workloads, the isolated LightEval overlay installed, the local judge weights checked, the two selected native builds available, the four BF16 GGUF templates and their standard comparators prepared, and the decisions and lock committed. The reader for the frozen manifests checks the exact file bytes against Git before any worker opens a final score. In the reproduction tree, preserve the original results under the archived name. Use the same kernel choices as the published run when comparing deployed speeds. Traces measured on another host can differ.
+
+```bash
+export LLAMA_TREE=.local/src/llama-range LLAMA_BUILD=.local/range-hip
+python -m scripts.locked
+python -m scripts.locked --execute
+```
+
+The first invocation prints a plan with no side effects. The second runs the remaining test and analysis sequence. No publication credentials are needed. To repeat a portion after a stop, provide phases in order. For example, `python -m scripts.locked quality core chat --execute` runs the common-prefix and task suites. Use `exports deployed judge intervals timing tables` for the other phases. Keep the environment of the HIP build active. For the study machine this includes the paths to the installed rocBLAS and hipBLASLt kernels. The controller adds the isolated Python package directories, limits threads and selects GPU indices in each worker.
+
+- Inspect `.local/locked/PHASE-STEP-DEVICE.log`. A successful worker is followed by a separate check of every receipt. The two independent workers take different jobs. The 7B judge uses only the second GPU. The deployment timing phase reserves both cards.
+- Request a checkpointed stop with `touch .local/STOP`. Let the current units finish. To resume, remove your stop file and repeat the interrupted phase and later phases. Keep the private generation answers until the judge and rewrite review have finished. The public statistics exclude answer text.
+- The six authored verification fixtures on each 1.7B checkpoint are a small portability test. The locked test sets determine quality. Use `python -m release.checks teacher` and `python -m release.fixture` in the same pinned study environment to produce the baseline rows. To reproduce the environment comparison, run `python -m release.environments generate` once in each CPU stack and then `python -m release.environments compare` in the study environment. The two fixture versions have distinct hashes.
+- The release proof checker reads the recorded public and local receipts. After all anonymous downloads and offline replays, `python3 -m release.proof --verify` checks the links to the frozen files and recomputes the scores in results/public-verification.csv. Reconstructing the evidence requires a separate public checkout for `release.anonymous`.

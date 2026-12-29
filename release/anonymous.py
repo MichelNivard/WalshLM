@@ -2,7 +2,7 @@
 from pathlib import Path
 import os,re,sys,time,hashlib,subprocess
 import requests
-from .publish import ALL,LEDGER,HUB,repo,title,match
+from .publish import ALL,LEDGER,HUB,repo,title,match,verify_loader
 from .prepare import ITEMS
 from .verify import checksums
 from walshlm.queue import atomic,read,sha,ident
@@ -106,10 +106,8 @@ def replay(key,r,backend,exe=None):
     d=pinned(key,r)
     root=Path('results/public-reload')/title(key,r)
     if read(root/'download.json')['receipt']!=ident(d):raise ValueError('download proof')
-    for f in ('walshlm/packed.py','walshlm/loader.py','release/verify.py','runtime/client.py','runtime/worker.cpp',
-              'runtime/latency.py','runtime/qualification.py','runtime/adapt.py','runtime/walsh-hip.h','runtime/walsh-cpu.h'):
-        if subprocess.check_output(['git','show',d['manifest']['loader']+':'+f])!=Path(f).read_bytes():
-            raise ValueError('different pinned loader '+f)
+    if verify_loader(d['manifest']['loader'])!=d['manifest']['loader_hash']:
+        raise ValueError('loader manifest changed')
     from .verify import replay as verify
     anonymous().close()
     folder=ROOT/repo(key,r)/d['revision']

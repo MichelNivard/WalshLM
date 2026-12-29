@@ -44,6 +44,25 @@ def match(m,name,files):
     if not re.fullmatch('[a-f0-9]{40}',m.sha):raise ValueError('unversioned upload')
     return m.sha
 
+def verify_loader(revision):
+    """Pin every source file that determines binary layout, inference or offline verification."""
+    if not re.fullmatch('[a-f0-9]{40}',revision):raise ValueError('loader pin')
+    names=['pyproject.toml','configs/rocm.lock','release/verify.py','runtime/client.py','runtime/worker.cpp',
+        'runtime/latency.py','runtime/qualification.py','runtime/build.sh','runtime/adapt.py','runtime/walsh-hip.h',
+        'runtime/walsh-cpu.h','runtime/enable.py','runtime/tile.h','runtime/decode.h','runtime/choices.h',
+        'runtime/probe.hip','runtime/tuning.py','results/kernel-choices.json',
+        *['walshlm/'+f+'.py' for f in ('packed','loader','model','codec','page','wide','variable','tiles',
+                                         'run','chat','metrics','queue')]]
+    return check_files(revision,names)
+
+def check_files(revision,names):
+    pinned={}
+    for name in names:
+        data=subprocess.check_output(['git','show',revision+':'+name])
+        if data!=Path(name).read_bytes():raise ValueError('pinned code has changed '+name)
+        pinned[name]=hashlib.sha256(data).hexdigest()
+    return ident(pinned)
+
 def evidence(key,r):
     folder=directory(key,r)
     meta=read(folder/'walshlm.json')['provenance']
@@ -52,10 +71,7 @@ def evidence(key,r):
         or meta['key']!=key or meta['rate']!=r):raise ValueError('release provenance')
     prepare(key,r,meta['loader'])
     committed(FROZEN)
-    for name in ['release/verify.py','runtime/client.py','runtime/worker.cpp','walshlm/packed.py',
-                 'walshlm/loader.py','runtime/adapt.py','runtime/walsh-hip.h','runtime/walsh-cpu.h']:
-        if subprocess.check_output(['git','show',meta['loader']+':'+name])!=Path(name).read_bytes():
-            raise ValueError('pinned code has changed '+name)
+    loader_hash=verify_loader(meta['loader'])
     for label in ('bf16','original','matched','strongest',*RATES):
         for what in ('quality/'+key+'/decoded/main/'+label+'.json','core/'+key+'/'+label+'/all.json'):
             f=Path('results')/what
@@ -73,7 +89,7 @@ def evidence(key,r):
             or row['total']['n']<=0):raise ValueError('need local offline evidence')
         proof[backend]=sha(f)
     return dict(name=repo(key,r),key=key,rate=r,loader=meta['loader'],freeze=freeze,
-                local=proof,files=manifest(folder,privacy(folder)))
+                local=proof,loader_hash=loader_hash,files=manifest(folder,privacy(folder)))
 
 def publication(api,key,r,record):
     name=repo(key,r)
