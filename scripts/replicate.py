@@ -93,9 +93,16 @@ def repeat(file):
     print('panel done',dest.name,flush=True)
 
 if __name__=='__main__':
-    with Path('.local/replicate.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        if sys.argv[1]=='short':short(sys.argv[2:])
-        elif sys.argv[1]=='panel':
-            for p in sys.argv[2:]:repeat(Path(p))
-        else:raise ValueError('expected short or panel')
+    if sys.argv[1]=='short':
+        with Path('.local/replicate.lock').open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            short(sys.argv[2:])
+    elif sys.argv[1]=='panel':
+        for p in sys.argv[2:]:
+            path=Path(p)
+            key=read(path)['key']
+            if key not in c.KEYS:raise ValueError('checkpoint')
+            with Path('.local/replicate-'+key+'.lock').open('a') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                repeat(path)
+    else:raise ValueError('expected short or panel')
