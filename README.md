@@ -1,3 +1,37 @@
 # WalshLM
 
-An in-progress study of packed projection weights in SmolLM2 Base and Instruct. The [protocol](PROTOCOL.md) defines the comparisons. [Status](STATUS.md) distinguishes verified results from planned work. The initial results are a regression of the earlier 135M Base pilot. No final models have been selected.
+WalshLM studies how much of SmolLM2's behavior survives when each projection matrix uses 4.5, 3 or 2.5 bits per weight. The four independent tracks cover Base and Instruct at 135M and 1.7B. All seven projections in every transformer block are fitted. Embeddings, the tied output head and normalization stay in BF16. The project is in progress. Final models and benchmark scores are pending.
+
+[Protocol](PROTOCOL.md) · [Work log](STATUS.md) · [Research rounds](ROUNDS.md) · [Decisions](DECISIONS.md) · [Related work](RELATED.md) · [Format](FORMAT.md) · [GGML integration](runtime/README.md)
+
+## Try the reference
+
+Use a fresh Python 3.12 environment. The sample below uses the CPU PyTorch wheel. With a matching ROCm installation, install the ROCm PyTorch wheel instead. See [the recorded environment](configs/rocm.lock) and [installation and reproduction notes](STATUS.md).
+
+```bash
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install .
+python -m walshlm.smoke
+```
+
+The smoke test creates a tiny sharded Llama locally, saves six encodings, removes the source, then checks the reference against decoded BF16. It covers cached forwards, generation and damaged files. It requires no network after installation. To run the full CPU tests, install PyArrow as well and run `bash ci/check.sh`. With a Git checkout, `bash ci/snapshot.sh HEAD` checks the committed tree independently of data caches or working changes.
+
+## Run a packed directory
+
+Supply a directory with `walshlm.json`, `packed.safetensors`, config and tokenizer. These example paths use the preliminary local 135M artifacts. Public model links will be added after evaluation and clean reloads.
+
+```bash
+walshlm .local/initial/SmolLM2-135M/w4 --prompt 'A river flows' --new-tokens 24
+walshlm .local/initial/SmolLM2-135M-Instruct/pair --chat 'Remember the number 9.' --chat 'Which number?' --new-tokens 24
+```
+
+The default CPU reference decodes one matrix at a time. Use `--backend decoded --device cpu` to materialize every projection once in BF16. On supported ROCm hardware use `ROCR_VISIBLE_DEVICES=0 walshlm DIRECTORY --backend triton --chat 'Summarize why leaves change color.'` with an Instruct checkpoint. The CLI reports the selected backend and packed module count. The loader never fetches a base model, imports model-supplied Python or silently falls back from the requested GPU path. Use only a verified directory with known hashes.
+
+## Read the evidence
+
+* [Pilot replay](results/rebuild.log) and [CPU predictions](results/replay-cpu.json) check the starting point.
+* [Development comparisons](results/development.csv) include original NVFP4, matched variants and BF16. Filter out rows marked superseded. These scores are used for tuning. The [registry](results/registry.json) records the verified fit IDs.
+* The [task preflight](results/task-preflight.json) measures coverage and hashes of prepared examples. The [supplementary screening](results/extra-clean.json) records the cleaned calibration check.
+* The [runtime instructions](runtime/README.md) cover the custom GGUF adapter and HIP build. Stock llama.cpp cannot load these experimental files. Software NVFP4 on AMD gives no evidence about native NVIDIA performance.
+
+Code is covered by the [Apache 2.0 license](LICENSE). See [notices](NOTICE.md) for attribution.

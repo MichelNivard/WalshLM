@@ -3,92 +3,97 @@ import math, struct
 import numpy as np
 import torch
 from torch import nn
-import triton
-import triton.language as tl
 from . import codec
+try:
+    import triton
+    import triton.language as tl
+except ModuleNotFoundError as e:
+    if e.name!='triton':raise
+    triton=None
 
-@triton.jit
-def _fwht(z,R:tl.constexpr):
-    # A butterfly on the fastest axis, then rotate the five bit positions.
-    for _ in tl.static_range(5):
-        a,b=tl.split(tl.reshape(z,(R,16,2)))
-        joined=tl.join(a+b,a-b)
-        z=tl.reshape(tl.permute(joined,(0,2,1)),(R,32))
-    return z
+if triton is not None:
+    @triton.jit
+    def _fwht(z,R:tl.constexpr):
+        # A butterfly on the fastest axis, then rotate the five bit positions.
+        for _ in tl.static_range(5):
+            a,b=tl.split(tl.reshape(z,(R,16,2)))
+            joined=tl.join(a+b,a-b)
+            z=tl.reshape(tl.permute(joined,(0,2,1)),(R,32))
+        return z
 
-@triton.jit
-def _block(P,Scale,Mask,Book,off,valid,MODE:tl.constexpr,R:tl.constexpr):
-    k=tl.arange(0,32)
-    if MODE==0:
-        # two adjacent 9-byte NVFP4 blocks in one tile
-        addr=off[:,None]+(k[None,:]//16)*9
-        s=tl.load(P+addr,valid[:,None],0).to(tl.int32)
-        q=(tl.load(P+addr+1+(k[None,:]%16)//2,valid[:,None],0).to(tl.int32)>>((k[None,:]&1)*4))&15
-        f=tl.load(Book+(q&7))*tl.load(Scale+s)
-        return tl.where((q&8)==0,f,-f).to(tl.bfloat16)
-    else:
-        lo=tl.load(P+off,valid,0).to(tl.int32)
-        if MODE==5:
-            hi=(lo*157+53)&255
-            slot=lo&15
+    @triton.jit
+    def _block(P,Scale,Mask,Book,off,valid,MODE:tl.constexpr,R:tl.constexpr):
+        k=tl.arange(0,32)
+        if MODE==0:
+            # two adjacent 9-byte NVFP4 blocks in one tile
+            addr=off[:,None]+(k[None,:]//16)*9
+            s=tl.load(P+addr,valid[:,None],0).to(tl.int32)
+            q=(tl.load(P+addr+1+(k[None,:]%16)//2,valid[:,None],0).to(tl.int32)>>((k[None,:]&1)*4))&15
+            f=tl.load(Book+(q&7))*tl.load(Scale+s)
+            return tl.where((q&8)==0,f,-f).to(tl.bfloat16)
         else:
-            hi=tl.load(P+off+1,valid,0).to(tl.int32)
-            slot=(hi+lo)&15
-        m=tl.where(k[None,:]<16,hi[:,None],lo[:,None]+256)
-        sign=tl.load(Mask+m*16+(k[None,:]&15)).to(tl.float32)
-        if MODE==1:
-            val=tl.load(P+off[:,None]+2+k[None,:]//2,valid[:,None],0).to(tl.int32)
-            z=((val>>((k[None,:]&1)*4))&15).to(tl.float32)-7.5
-        elif MODE==2:
-            bit=(k&15)*5
-            addr=off[:,None]+2+bit[None,:]//8
-            low=tl.load(P+addr,valid[:,None],0).to(tl.int32)
-            high=tl.load(P+addr+1,valid[:,None]&(bit[None,:]//8<9),0).to(tl.int32)
-            q=((low+(high<<8))>>(bit[None,:]%8))&31
-            f=tl.where(k[None,:]<16,(q&7)//3,(q&7)%3).to(tl.float32)+.5
-            z=tl.where((q&tl.where(k[None,:]<16,8,16))==0,f,-f)
-        elif MODE==3:
-            val=tl.load(P+off[:,None]+2+k[None,:]//4,valid[:,None],0).to(tl.int32)
-            z=((val>>((k[None,:]&3)*2))&3).to(tl.float32)-1.5
-        else:
-            if MODE==4:
-                q=tl.load(P+off[:,None]+2+k[None,:]//4,valid[:,None],0).to(tl.int32)
+            lo=tl.load(P+off,valid,0).to(tl.int32)
+            if MODE==5:
+                hi=(lo*157+53)&255
+                slot=lo&15
             else:
-                bit=k//4*9
-                addr=off[:,None]+1+bit[None,:]//8
+                hi=tl.load(P+off+1,valid,0).to(tl.int32)
+                slot=(hi+lo)&15
+            m=tl.where(k[None,:]<16,hi[:,None],lo[:,None]+256)
+            sign=tl.load(Mask+m*16+(k[None,:]&15)).to(tl.float32)
+            if MODE==1:
+                val=tl.load(P+off[:,None]+2+k[None,:]//2,valid[:,None],0).to(tl.int32)
+                z=((val>>((k[None,:]&1)*4))&15).to(tl.float32)-7.5
+            elif MODE==2:
+                bit=(k&15)*5
+                addr=off[:,None]+2+bit[None,:]//8
                 low=tl.load(P+addr,valid[:,None],0).to(tl.int32)
-                high=tl.load(P+addr+1,valid[:,None],0).to(tl.int32)
-                q=((low+(high<<8))>>(bit[None,:]%8))&511
-            z=tl.load(Book+q*4+(k[None,:]&3))
-        coeff=_fwht(z,R)*sign
-        gain=tl.load(Scale+slot)
-        return (coeff.to(tl.float64)*gain[:,None]).to(tl.float32).to(tl.bfloat16)
+                high=tl.load(P+addr+1,valid[:,None]&(bit[None,:]//8<9),0).to(tl.int32)
+                q=((low+(high<<8))>>(bit[None,:]%8))&31
+                f=tl.where(k[None,:]<16,(q&7)//3,(q&7)%3).to(tl.float32)+.5
+                z=tl.where((q&tl.where(k[None,:]<16,8,16))==0,f,-f)
+            elif MODE==3:
+                val=tl.load(P+off[:,None]+2+k[None,:]//4,valid[:,None],0).to(tl.int32)
+                z=((val>>((k[None,:]&3)*2))&3).to(tl.float32)-1.5
+            else:
+                if MODE==4:
+                    q=tl.load(P+off[:,None]+2+k[None,:]//4,valid[:,None],0).to(tl.int32)
+                else:
+                    bit=k//4*9
+                    addr=off[:,None]+1+bit[None,:]//8
+                    low=tl.load(P+addr,valid[:,None],0).to(tl.int32)
+                    high=tl.load(P+addr+1,valid[:,None],0).to(tl.int32)
+                    q=((low+(high<<8))>>(bit[None,:]%8))&511
+                z=tl.load(Book+q*4+(k[None,:]&3))
+            coeff=_fwht(z,R)*sign
+            gain=tl.load(Scale+slot)
+            return (coeff.to(tl.float64)*gain[:,None]).to(tl.float32).to(tl.bfloat16)
 
-@triton.jit
-def _linear(X,P,Scale,Mask,Book,Y,M,N:tl.constexpr,K:tl.constexpr,
-            MODE:tl.constexpr,WIDTH:tl.constexpr,BM:tl.constexpr,BN:tl.constexpr,BG:tl.constexpr):
-    m=tl.program_id(0)*BM+tl.arange(0,BM)
-    n=tl.program_id(1)*BN+tl.arange(0,BN)
-    r=tl.arange(0,BN*BG)
-    row=tl.program_id(1)*BN+r//BG
-    acc=tl.full((BM,BN),0.,tl.float32)
-    groups:tl.constexpr=(K+31)//32
-    for it in range((groups+BG-1)//BG):
-        g=it*BG+(r%BG)
-        off=(row*groups+g)*WIDTH
-        k=it*BG*32+tl.arange(0,BG*32)
-        if MODE==6:
-            # Explicit diagnostic control. No compressed representation here.
-            w=tl.load(P+n[:,None]*K+k[None,:],(n[:,None]<N)&(k[None,:]<K),0.)
-        else:
-            w=_block(P,Scale,Mask,Book,off,(row<N)&(g<groups),MODE,BN*BG)
-            w=tl.reshape(w,(BN,BG*32))
-        x=tl.load(X+m[:,None]*K+k[None,:],(m[:,None]<M)&(k[None,:]<K),0.)
-        if BM==1:
-            acc+=tl.sum(w.to(tl.float32)*x.to(tl.float32),axis=1)[None,:]
-        else:
-            acc=tl.dot(x,tl.trans(w),acc)
-    tl.store(Y+m[:,None]*N+n[None,:],acc,(m[:,None]<M)&(n[None,:]<N))
+    @triton.jit
+    def _linear(X,P,Scale,Mask,Book,Y,M,N:tl.constexpr,K:tl.constexpr,
+                MODE:tl.constexpr,WIDTH:tl.constexpr,BM:tl.constexpr,BN:tl.constexpr,BG:tl.constexpr):
+        m=tl.program_id(0)*BM+tl.arange(0,BM)
+        n=tl.program_id(1)*BN+tl.arange(0,BN)
+        r=tl.arange(0,BN*BG)
+        row=tl.program_id(1)*BN+r//BG
+        acc=tl.full((BM,BN),0.,tl.float32)
+        groups:tl.constexpr=(K+31)//32
+        for it in range((groups+BG-1)//BG):
+            g=it*BG+(r%BG)
+            off=(row*groups+g)*WIDTH
+            k=it*BG*32+tl.arange(0,BG*32)
+            if MODE==6:
+                # Explicit diagnostic control. No compressed representation here.
+                w=tl.load(P+n[:,None]*K+k[None,:],(n[:,None]<N)&(k[None,:]<K),0.)
+            else:
+                w=_block(P,Scale,Mask,Book,off,(row<N)&(g<groups),MODE,BN*BG)
+                w=tl.reshape(w,(BN,BG*32))
+            x=tl.load(X+m[:,None]*K+k[None,:],(m[:,None]<M)&(k[None,:]<K),0.)
+            if BM==1:
+                acc+=tl.sum(w.to(tl.float32)*x.to(tl.float32),axis=1)[None,:]
+            else:
+                acc=tl.dot(x,tl.trans(w),acc)
+        tl.store(Y+m[:,None]*N+n[None,:],acc,(m[:,None]<M)&(n[None,:]<N))
 
 class PackedLinear(nn.Module):
     """Use CPU decoding only on CPU. GPU errors propagate without hidden fallbacks."""
@@ -126,6 +131,7 @@ class PackedLinear(nn.Module):
             b=struct.pack('<f',self.gain.item())+self.payload.numpy().tobytes()
             w=codec.decode(self.mode,b).reshape(self.out_features,-1)[:,:k]
             return torch.nn.functional.linear(x,torch.tensor(w,dtype=torch.bfloat16))
+        if triton is None:raise RuntimeError('the GPU backend requires Triton')
         if self.steps.dtype!=(torch.float32 if self.mode=='nv' else torch.float64): raise ValueError('step precision changed')
         m=x.numel()//k
         n=self.out_features

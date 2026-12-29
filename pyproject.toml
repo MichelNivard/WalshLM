@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "walshlm"
+version = "0.1.0"
+description = "Packed SmolLM2 projection formats, portable reference and ROCm linear kernels"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.8,<2.10",
+  "numpy>=2.0,<2.4",
+  "safetensors>=0.5,<0.9",
+  "transformers==4.55.4"
+]
+
+[project.scripts]
+walshlm = "walshlm.run:main"
+
+[tool.setuptools]
+packages = ["walshlm"]
