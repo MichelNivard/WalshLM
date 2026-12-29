@@ -1,0 +1,19 @@
+{
+  "job": "shortlist",
+  "weights": ".local/models/SmolLM2-135M/model.safetensors",
+  "dependencies": [
+    ".local/models/SmolLM2-135M/model.safetensors",
+    "configs/inputs.json",
+    "walshlm/screen.py",
+    "walshlm/codec.py"
+  ],
+  "groups": 32768,
+  "checkpoint": "SmolLM2-135M",
+  "modes": [
+    "w4",
+    "pair",
+    "w2"
+  ],
+  "keep": 128,
+  "left": 256
+}
