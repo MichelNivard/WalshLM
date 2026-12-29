@@ -9,7 +9,7 @@ def readings(device):
             for p in root.glob('temp*_input') if p.with_name(p.name.replace('_input','_crit')).exists()}
 
 def main(device,module,*args):
-    if module not in ('scripts.anchors','scripts.recheck','scripts.research','scripts.trajectory','scripts.promote','scripts.allocate','scripts.multilayer','scripts.wide_gpu','scripts.page_gpu','scripts.replicate','runtime.importance','scripts.draw_check','scripts.intervention','scripts.test_ranges','scripts.offload_score','scripts.wide_fit'):
+    if module not in ('scripts.anchors','scripts.recheck','scripts.research','scripts.trajectory','scripts.promote','scripts.allocate','scripts.multilayer','scripts.wide_gpu','scripts.page_gpu','scripts.replicate','runtime.importance','scripts.draw_check','scripts.intervention','scripts.test_ranges','scripts.offload_score','scripts.wide_fit','scripts.range_scale','release.verify','evaluation.deployed','evaluation.tokens','evaluation.chat_run','evaluation.core_run','evaluation.judge'):
         raise ValueError('unknown study worker')
     if not readings(device):raise ValueError('no sensors')
     p=subprocess.Popen([sys.executable,'-u','-m',module,*args])

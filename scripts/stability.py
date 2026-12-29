@@ -29,6 +29,9 @@ def require(key):
         from scripts.trajectory import analyze
         t=analyze(key)
         if not t['cross_complete'] or t['pending']:raise ValueError('calibration panel incomplete')
+    else:
+        from scripts.range_scale import confirm
+        confirm(key)
     if key.endswith('Instruct'):
         other=key.removesuffix('-Instruct')
         base=read(Path('results/choices')/(other+'.json'))

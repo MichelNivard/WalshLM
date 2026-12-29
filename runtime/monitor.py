@@ -17,6 +17,7 @@ def hardware(card):
         try:return int(path.read_text())
         except (FileNotFoundError,ValueError,PermissionError):return None
     data=dict(vram=sensor(root/'mem_info_vram_used'),busy_pct=sensor(root/'gpu_busy_percent'),
+        memory_busy_pct=sensor(root/'mem_busy_percent'),
         core_hz=sensor(h/'freq1_input'),memory_hz=sensor(h/'freq2_input'),power_uw=sensor(h/'power1_average'))
     margin=[]
     for j in (1,2,3):

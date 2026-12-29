@@ -80,7 +80,8 @@ def child(case,root,worker,barrier,fixture):
                     r.update(start=begin,end=end)
                     if case['runtime']=='torch' and not fixture:
                         r['allocated']=[dict(peak=engine.torch.cuda.max_memory_allocated(i),
-                            live=engine.torch.cuda.memory_allocated(i),reserved=engine.torch.cuda.memory_reserved(i))
+                            live=engine.torch.cuda.memory_allocated(i),reserved=engine.torch.cuda.memory_reserved(i),
+                            peak_reserved=engine.torch.cuda.max_memory_reserved(i))
                             for i in range(len(visible))]
                     if j<(1 if fixture else 2):warm.append(r)
                     else:measured.append(r)
