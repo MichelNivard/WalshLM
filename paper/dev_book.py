@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json
 from pypdf import PdfReader
-from . import method,evidence,design,prior,draws,screens,refinement,systems,timing,locations,chat_large,choices
+from . import method,evidence,design,prior,draws,screens,refinement,systems,timing,locations,chat_large,choices,alternatives,dialogue_choices
 from .typeset import Book,LEFT,RIGHT,BLUE,DIM,WARM,INK,LIGHT,H,PINS,result
 
 SECTIONS=[
@@ -10,9 +10,9 @@ SECTIONS=[
     ('Representation and reconstruction',[evidence.layout,method.calibration_loss,method.search]),
     ('Evaluation design',[design.split,design.tasks,design.selection]),
     ('Small-model experiments',[screens.screens,evidence.calibration,screens.curves,screens.context,
-        refinement.chat,refinement.recovery,draws.draws,draws.selectors]),
+        refinement.chat,refinement.recovery,draws.draws,draws.selectors,alternatives.levels,alternatives.allocation]),
     ('Group range and scale allocation',[evidence.swap,draws.census,locations.overlap,refinement.scaling,
-        chat_large.dialogues,chat_large.transfer,choices.bases]),
+        chat_large.dialogues,chat_large.transfer,choices.bases,dialogue_choices.dialogues,dialogue_choices.small,dialogue_choices.large]),
     ('Storage and implementation',[systems.storage,systems.movement,timing.kernels,systems.arithmetic,locations.protocol]),
     ('Primary sources',[prior.sources])]
 

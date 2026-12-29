@@ -3,6 +3,11 @@ from unittest.mock import patch
 from scripts import locked
 
 class Campaign(TestCase):
+    def test_attention(self):
+        for phase in locked.PHASES:
+            self.assertEqual(locked.attention(phase),'1' if phase in ('deployed','timing') else '0')
+        with self.assertRaises(ValueError):locked.attention('unlisted')
+
     def test_schedule(self):
         plan=[(phase,gpus,args) for phase in locked.PHASES for gpus,args in locked.plan(phase)]
         self.assertEqual(len(plan),35)

@@ -50,6 +50,11 @@ def guard():
         same(k,{str(p):b['decision']})
     if STOP.exists():raise RuntimeError('stop requested')
 
+def attention(phase):
+    # Set before PyTorch is imported in the worker. Use ordinary SDPA for the primary tests.
+    if phase not in PHASES:raise ValueError(phase)
+    return '1' if phase in ('deployed','timing') else '0'
+
 def invoke(phase,i,devices,args,execute):
     task=[sys.executable,'-u','-m',*args]
     print(phase,i,list(devices) or ['controller'],shlex.join(['python',*task[1:]]),flush=True)
@@ -59,11 +64,12 @@ def invoke(phase,i,devices,args,execute):
     for device in devices or ('',):
         env=environment('evaluation.preflight')
         env.update(ROCR_VISIBLE_DEVICES=device,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',
+            TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=attention(phase),
             TRITON_CACHE_DIR=str(Path('.local/triton').resolve()),HF_HOME=str(Path('.local/hf').resolve()))
         who=device.replace(',','-') or 'host'
         path=ROOT/f'{phase}-{i}-{who}.log'
         with path.open('a') as log:
-            print(int(time.time()),'begin',args,file=log,flush=True)
+            print(int(time.time()),'begin',args,'AOTriton',attention(phase),file=log,flush=True)
             p=subprocess.Popen(task,env=env,stdout=log,stderr=subprocess.STDOUT)
         procs.append((p,path))
     # A peer can finish an in-progress receipt even when one worker returns an error.

@@ -24,7 +24,7 @@ def ready(device):
         return readings(device)
 
 def main(device,module,*args):
-    if module not in ('scripts.judge_probe','scripts.draw_parallel','scripts.range_parallel','scripts.controls','scripts.range_tail','scripts.gradient_screen','scripts.anchors','scripts.recheck','scripts.research','scripts.trajectory','scripts.promote','scripts.allocate','scripts.multilayer','scripts.wide_gpu','scripts.page_gpu','scripts.replicate','runtime.importance','scripts.draw_check','scripts.intervention','scripts.test_ranges','scripts.offload_score','scripts.wide_fit','scripts.range_scale','release.verify','evaluation.deployed','evaluation.tokens','evaluation.chat_run','evaluation.core_run','evaluation.judge','evaluation.rewrite_review'):
+    if module not in ('runtime.attention_models','scripts.judge_probe','scripts.draw_parallel','scripts.range_parallel','scripts.controls','scripts.range_tail','scripts.gradient_screen','scripts.anchors','scripts.recheck','scripts.research','scripts.trajectory','scripts.promote','scripts.allocate','scripts.multilayer','scripts.wide_gpu','scripts.page_gpu','scripts.replicate','runtime.importance','scripts.draw_check','scripts.intervention','scripts.test_ranges','scripts.offload_score','scripts.wide_fit','scripts.range_scale','release.verify','evaluation.deployed','evaluation.tokens','evaluation.chat_run','evaluation.core_run','evaluation.judge','evaluation.rewrite_review'):
         raise ValueError('unknown study worker')
     if not ready(device):raise ValueError('no sensors')
     p=subprocess.Popen([sys.executable,'-u','-m',module,*args])

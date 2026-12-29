@@ -204,3 +204,17 @@ python -m scripts.campaign_status --json
 ```
 
 The development manuscript and the first part of the post are generated under `.local/paper-draft`. The PDF reader checks page size, the draft label, links to all primary references and the input file hashes. These are development results. They are separate from the end-to-end evaluation. The status reader uses controller plans and receipts. It reports the time since a worker last wrote a log and flags long silences for investigation. It does not expose generated text or benchmark scores. Use `python scripts/progress.py --workers` for pre-selection progress and sensor readings.
+
+## Compare the two attention implementations
+
+After the four development choices, drain both devices and run the two probes in separate Python processes. Set ROCR_VISIBLE_DEVICES before importing PyTorch. The first pair compares synthetic unmasked prefill and cache updates with a chunked FP32 reference. The second probe forces the attention implementation for the same checkpoint and data, including the 3-bit and 2.5-bit choices. It uses the project’s authored reload examples and synthetic long prompts only.
+
+```bash
+export ROCR_VISIBLE_DEVICES=1
+for setting in 0 1; do
+    TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=$setting python -m runtime.attention_check
+done
+TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python -m scripts.temperatures card2 runtime.attention_models
+```
+
+The locked controller sets TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL to 1 only for deployed accuracy and timing. For the primary decoded benchmarks, the judge and other phases it sets 0. Activation of the experimental setting allows PyTorch to choose flash attention for supported cases. It does not force flash attention for arbitrary masks. An attention change can change the next token even when every packed projection is identical. Keep generation provenance with the measurements.
