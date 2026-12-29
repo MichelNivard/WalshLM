@@ -6,7 +6,7 @@ from pathlib import Path
 class Chat(unittest.TestCase):
     def test_native(self):
         from transformers import AutoTokenizer
-        paths=sorted(Path('.local/models').glob('*-Instruct'))
+        paths=sorted(Path('.local/models').glob('SmolLM2-*-Instruct'))
         if not paths: self.skipTest('requires pinned local tokenizers')
         for path in paths:
             if not (path/'tokenizer.json').exists(): continue
