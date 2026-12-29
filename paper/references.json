@@ -1,0 +1,107 @@
+[
+  [
+    "Rasoul Shafipour et al.",
+    "SeedLM: Compressing LLM Weights into Seeds of Pseudo-Random Generators",
+    "https://arxiv.org/abs/2410.10714v2"
+  ],
+  [
+    "Loubna Ben Allal et al.",
+    "SmolLM2: When Smol Goes Big — Data-Centric Training of a Small Language Model",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  [
+    "Albert Tseng et al.",
+    "QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks",
+    "https://arxiv.org/abs/2402.04396"
+  ],
+  [
+    "Vladimir Malinovskii et al.",
+    "HIGGS: Pushing the Limits of Large Language Model Quantization via the Linearity Theorem",
+    "https://aclanthology.org/2025.naacl-long.543/"
+  ],
+  [
+    "Jaehun Gim et al.",
+    "SignRot: LLM Quantization with Massive Outlier-Aware Sign-Adjusted Rotation",
+    "https://arxiv.org/abs/2611.16502"
+  ],
+  [
+    "Yun Ye et al.",
+    "Less Random, More Incoherent: Greedy Hadamard Alignment for LLM Quantization",
+    "https://arxiv.org/abs/2612.01389"
+  ],
+  [
+    "Mehdi Makni et al.",
+    "ThinQuant: Scalable Rotation Learning for Weight and Activation Quantization of LLMs",
+    "https://arxiv.org/abs/2609.36120"
+  ],
+  [
+    "Elias Frantar et al.",
+    "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+    "https://arxiv.org/abs/2210.17323"
+  ],
+  [
+    "Vage Egiazarian et al.",
+    "Extreme Compression of Large Language Models via Additive Quantization",
+    "https://arxiv.org/abs/2401.06118"
+  ],
+  [
+    "Zhen Dong et al.",
+    "HAWQ: Hessian AWare Quantization of Neural Networks with Mixed-Precision",
+    "https://arxiv.org/abs/1905.03696"
+  ],
+  [
+    "Tim Dettmers et al.",
+    "SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight Compression",
+    "https://arxiv.org/abs/2306.03078"
+  ],
+  [
+    "Qiuyu Ren et al.",
+    "Security-Enhanced Seed-Based Weight Quantization for Large Language Models",
+    "https://arxiv.org/abs/2609.38477"
+  ],
+  [
+    "Shih-yang Liu et al.",
+    "LLM-FP4: 4-Bit Floating-Point Quantized Transformers",
+    "https://arxiv.org/abs/2310.16836"
+  ],
+  [
+    "Tim Dettmers et al.",
+    "QLoRA: Efficient Finetuning of Quantized LLMs",
+    "https://arxiv.org/abs/2305.14314"
+  ],
+  [
+    "Junyi Luo et al.",
+    "AdaMX: Adaptive Heterogeneity-Aware Microscaling for Efficient Low-Bit LLM Inference",
+    "https://arxiv.org/abs/2608.03867"
+  ],
+  [
+    "Natalia Frumkin et al.",
+    "MXFP4 for LLM Inference: Complementary Post-Training Quantization Techniques and Their Interactions",
+    "https://arxiv.org/abs/2611.32873"
+  ],
+  [
+    "NVIDIA",
+    "NVFP4 4-Bit Quantization",
+    "https://developer.nvidia.com/nvfp4"
+  ],
+  [
+    "Han Guo et al.",
+    "Fast Matrix Multiplications for Lookup Table-Quantized LLMs",
+    "https://arxiv.org/abs/2407.10960"
+  ],
+  [
+    "Zhen Yang et al.",
+    "Target-Aware Calibration Data Selection for Preserving Uncertainty in Quantized Language Models",
+    "https://arxiv.org/abs/2608.21019"
+  ],
+  [
+    "Jeffrey Zhou et al.",
+    "Instruction-Following Evaluation for Large Language Models",
+    "https://arxiv.org/abs/2311.07911"
+  ],
+  [
+    "Lianmin Zheng et al.",
+    "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "https://arxiv.org/abs/2306.05685"
+  ]
+]
