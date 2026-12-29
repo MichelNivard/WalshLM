@@ -157,3 +157,20 @@ python -m runtime.traces development-SmolLM2-135M development-SmolLM2-1.7B devel
 The selection replay reconstructs eligibility, primary metric, common-seed comparisons, speed ties and the reported frontier from public per-item scores and measured speed summaries. The trace reader independently checks those summaries against nanosecond timings. For partial results pass the completed checkpoint names to the replay. A full board run without `--verify` creates results/calibration-repeats.csv. It records the means and sample standard deviations across draws for each treatment, with both matched and original NVFP4 metrics. The mean of per-draw perplexities describes draw variation. The primary Base ranking uses per-domain NLL. Use the specified release draw for final testing.
 
 When two labels designate the same packed model, the quality, core and chat schedules run it once. Every such label has its own output file plus an alias in the stage receipt. The schedule verifies equality of the complete frozen entries, including the run and all file digests, and checks that the two jobs have the same checkpoint and split. Identical control rows are repeated labels for one result.
+
+## Judge checks
+
+The judge phase begins with `ROCR_VISIBLE_DEVICES=1 python -m scripts.judge_probe` under the temperature monitor. It rechecks every shard of the pinned local Qwen checkpoint. The authored probes test both turns and both answer orders with and without a reference, then four rewrites with known omissions and additions. The probe records failed judgments as data. It does not choose weights, change prompts or inspect candidate outputs. Use `python -m scripts.judge_probe --inputs` to check only prompt construction with the local tokenizer. Keep the primary MT-Bench analysis separate from these synthetic checks.
+
+## Check the research report and worker progress
+
+From the repository root install the dependencies in paper/requirements.txt with the project environment and provide Liberation Serif, Sans and Mono. The default directory is `/usr/share/fonts/truetype/liberation`. Override it with `WALSH_FONTS` if needed.
+
+```bash
+python -m paper.range_plot --verify
+python -m paper.dev_book
+python -m paper.post
+python -m scripts.campaign_status --json
+```
+
+The development manuscript and the first part of the post are generated under `.local/paper-draft`. The PDF reader checks page size, the draft label, links to all primary references and the input file hashes. These are development results. They are separate from the end-to-end evaluation. The status reader uses controller plans and receipts. It reports the time since a worker last wrote a log and flags long silences for investigation. It does not expose generated text or benchmark scores. Use `python scripts/progress.py --workers` for pre-selection progress and sensor readings.

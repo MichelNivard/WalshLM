@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="846" viewBox="0 0 1120 846" role="img" aria-labelledby="title description">
+<title id="title">SmolLM2 1.7B Base development results</title>
+<desc id="description">Each bar shows BF16 top-choice agreement from 0 to 100%. The dashed line marks original NVFP4. Text columns give perplexity, agreement and observed-token accuracy. </desc>
+<rect x="0" y="0" width="1120.000" height="846" fill="#FFFFFF"/>
+<text x="32.000" y="41" font-family="Liberation Sans, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#162934">SmolLM2 1.7B Base</text>
+<text x="1088.000" y="39" font-family="Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" fill="#11616B">DEVELOPMENT    /    FIRST DRAW</text>
+<text x="32.000" y="73" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#465D68">Plain text and code   ·   98,208 targets   ·   8,192 calibration tokens per stage</text>
+<text x="32.000" y="111" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#11616B">Projection layout</text>
+<text x="253.000" y="111" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#11616B">Agreement with BF16</text>
+<text x="716.000" y="111" font-family="Liberation Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#465D68">100%</text>
+<text x="822.000" y="111" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#11616B">PPL ↓</text>
+<text x="956.000" y="111" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#11616B">Agree %</text>
+<text x="1088.000" y="111" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#11616B">Accuracy %</text>
+<line x1="32.000" y1="122" x2="1088.000" y2="122" stroke="#11616B" stroke-width="1.5"/>
+<text x="32.000" y="151" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">BF16</text>
+<rect x="253" y="138" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="138" width="463.000" height="9" fill="#162934"/>
+<line x1="662.938" y1="127" x2="662.938" y2="159" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="151" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">3.768</text>
+<text x="956.000" y="151" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">100.00</text>
+<text x="1088.000" y="151" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">68.78</text>
+<rect x="24" y="161" width="1072.000" height="34" fill="#F8EDDD"/>
+<text x="32.000" y="186" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#162934">Original NVFP4</text>
+<rect x="253" y="173" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="173" width="409.938" height="9" fill="#946020"/>
+<line x1="662.938" y1="162" x2="662.938" y2="194" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="186" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#162934">4.153</text>
+<text x="956.000" y="186" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#162934">88.54</text>
+<text x="1088.000" y="186" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#162934">67.01</text>
+<text x="32.000" y="225" font-family="Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#11616B">4.5 BITS</text>
+<line x1="137.000" y1="219" x2="1088.000" y2="219" stroke="#CBDCDD" stroke-width="1.5"/>
+<text x="32.000" y="258" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Matched NVFP4</text>
+<rect x="253" y="245" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="245" width="415.836" height="9" fill="#946020"/>
+<line x1="662.938" y1="234" x2="662.938" y2="266" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="258" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">4.067</text>
+<text x="956.000" y="258" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">89.81</text>
+<text x="1088.000" y="258" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">67.38</text>
+<text x="32.000" y="292" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Fixed range</text>
+<rect x="253" y="279" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="279" width="300.034" height="9" fill="#708791"/>
+<line x1="662.938" y1="268" x2="662.938" y2="300" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="292" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">9.693</text>
+<text x="956.000" y="292" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">64.80</text>
+<text x="1088.000" y="292" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">53.88</text>
+<text x="32.000" y="326" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Wide range</text>
+<rect x="253" y="313" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="313" width="440.097" height="9" fill="#11616B"/>
+<line x1="662.938" y1="302" x2="662.938" y2="334" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="326" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">3.819</text>
+<text x="956.000" y="326" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">95.05</text>
+<text x="1088.000" y="326" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">68.49</text>
+<rect x="24" y="335" width="1072.000" height="34" fill="#E4F1F1"/>
+<text x="32.000" y="360" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Dynamic page</text>
+<rect x="253" y="347" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="347" width="440.078" height="9" fill="#11616B"/>
+<line x1="662.938" y1="336" x2="662.938" y2="368" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="360" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">3.822</text>
+<text x="956.000" y="360" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">95.05</text>
+<text x="1088.000" y="360" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">68.43</text>
+<text x="32.000" y="403" font-family="Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#11616B">3 BITS</text>
+<line x1="137.000" y1="397" x2="1088.000" y2="397" stroke="#CBDCDD" stroke-width="1.5"/>
+<text x="32.000" y="436" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Matched NVFP4</text>
+<rect x="253" y="423" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="423" width="416.633" height="9" fill="#946020"/>
+<line x1="662.938" y1="412" x2="662.938" y2="444" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="436" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">4.041</text>
+<text x="956.000" y="436" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">89.99</text>
+<text x="1088.000" y="436" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">67.44</text>
+<text x="32.000" y="470" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Fixed range</text>
+<rect x="253" y="457" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="457" width="150.505" height="9" fill="#708791"/>
+<line x1="662.938" y1="446" x2="662.938" y2="478" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="470" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">90.705</text>
+<text x="956.000" y="470" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">32.51</text>
+<text x="1088.000" y="470" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">28.62</text>
+<text x="32.000" y="504" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Wide range</text>
+<rect x="253" y="491" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="491" width="397.082" height="9" fill="#11616B"/>
+<line x1="662.938" y1="480" x2="662.938" y2="512" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="504" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">4.288</text>
+<text x="956.000" y="504" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">85.76</text>
+<text x="1088.000" y="504" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">66.20</text>
+<rect x="24" y="513" width="1072.000" height="34" fill="#E4F1F1"/>
+<text x="32.000" y="538" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Dynamic page</text>
+<rect x="253" y="525" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="525" width="397.271" height="9" fill="#11616B"/>
+<line x1="662.938" y1="514" x2="662.938" y2="546" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="538" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">4.301</text>
+<text x="956.000" y="538" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">85.80</text>
+<text x="1088.000" y="538" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">66.14</text>
+<text x="32.000" y="581" font-family="Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#11616B">2.5 BITS</text>
+<line x1="137.000" y1="575" x2="1088.000" y2="575" stroke="#CBDCDD" stroke-width="1.5"/>
+<text x="32.000" y="614" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Matched NVFP4</text>
+<rect x="253" y="601" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="601" width="416.633" height="9" fill="#946020"/>
+<line x1="662.938" y1="590" x2="662.938" y2="622" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="614" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">4.041</text>
+<text x="956.000" y="614" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">89.99</text>
+<text x="1088.000" y="614" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">67.44</text>
+<text x="32.000" y="648" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Fixed range</text>
+<rect x="253" y="635" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="635" width="164.342" height="9" fill="#708791"/>
+<line x1="662.938" y1="624" x2="662.938" y2="656" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="648" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">67.640</text>
+<text x="956.000" y="648" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">35.50</text>
+<text x="1088.000" y="648" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">31.03</text>
+<text x="32.000" y="682" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Wide range</text>
+<rect x="253" y="669" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="669" width="359.762" height="9" fill="#11616B"/>
+<line x1="662.938" y1="658" x2="662.938" y2="690" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="682" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">5.287</text>
+<text x="956.000" y="682" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">77.70</text>
+<text x="1088.000" y="682" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">62.62</text>
+<rect x="24" y="691" width="1072.000" height="34" fill="#E4F1F1"/>
+<text x="32.000" y="716" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#162934">Dynamic page</text>
+<rect x="253" y="703" width="463.000" height="9" fill="#E7ECEE"/>
+<rect x="253" y="703" width="361.573" height="9" fill="#11616B"/>
+<line x1="662.938" y1="692" x2="662.938" y2="724" stroke="#946020" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="822.000" y="716" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">5.250</text>
+<text x="956.000" y="716" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">78.09</text>
+<text x="1088.000" y="716" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#162934">62.71</text>
+<line x1="32.000" y1="743" x2="1088.000" y2="743" stroke="#11616B" stroke-width="1.5"/>
+<text x="32.000" y="773" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#465D68">Bars start at 0%. The dashed line marks original NVFP4. Matched NVFP4 always costs 4.5 projection bits.</text>
+<text x="32.000" y="797" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#465D68">Accuracy counts correct next tokens. Agreement can include incorrect predictions.</text>
+<text x="32.000" y="821" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#465D68">All three layouts use the same number of bytes at each rate. These are development fits.</text>
+</svg>

@@ -4,6 +4,14 @@ WalshLM studies how much of SmolLM2's behavior survives when each projection mat
 
 [Protocol](PROTOCOL.md) · [Study commands](REPRODUCE.md) · [Work log](STATUS.md) · [Research rounds](ROUNDS.md) · [Decisions](DECISIONS.md) · [Related work](RELATED.md) · [Format](FORMAT.md) · [GGML integration](runtime/README.md)
 
+## What changed when each group could use a wider scale?
+
+At 3 bits on the larger Instruct checkpoint, fixed-range groups lost most of the teacher's predictions. Allowing a group to trade sign choices for a wider range recovered much of that loss. A second design lets neighboring groups divide the scale bits between them. The 3-bit dynamic fit passed 36 of 96 generated checks. Matched NVFP4 passed 43 and original NVFP4 passed 38. The chart uses the first 8,192-token calibration draw for both fitting stages. Later recipes and independent repeats determine selection.
+
+![First-draw 1.7B Instruct development scores, including both NVFP4 controls and BF16](figures/range-1.7B-Instruct.svg)
+
+See [1.7B Base](figures/range-1.7B-Base.svg), [135M Base](figures/range-135M-Base.svg) and [135M Instruct](figures/range-135M-Instruct.svg). Reproduce the four charts with `python3 -m paper.range_plot` and check them with `python3 -m paper.range_plot --verify`.
+
 ## Try the reference
 
 Use a fresh Python 3.12 environment. The sample below uses the CPU PyTorch wheel. With a matching ROCm installation, install the ROCm PyTorch wheel instead. See [the recorded environment](configs/rocm.lock) and [installation and reproduction notes](STATUS.md).

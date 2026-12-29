@@ -39,7 +39,7 @@ def workers(now):
     names=['curves','ranges','second','third','short','draws','short-draws','promote','advance-small','advance-large',
         'advance-small-chat','advance-large-chat','gradient','low-base','chat-range','range-spare','judge-ranges',
         'chat-report','idle-profile','probe-profile','triton_profile-profile','base-timing','dispatch-hip','dispatch-triton',
-        'instruct-timing','draw-spare','last-control']
+        'instruct-timing','draw-spare','last-control','development-check','attention-check']
     for name in names:
         path=LOG/(name+'.log')
         if not path.exists():continue
@@ -53,9 +53,9 @@ def workers(now):
             'inspect' if elapsed>=600 else 'waiting' if last.startswith('waiting') else 'recent'
         if name.startswith('advance-') and re.fullmatch(r'SmolLM2-\S+ validated \d+ treatments \[.*\]',last):
             status='complete'
-        if name in ('chat-report','idle-profile','base-timing','instruct-timing'):
+        if name in ('chat-report','idle-profile','base-timing','instruct-timing','development-check','attention-check'):
             if any(row.startswith(('done profiles','done contrasts','Base timing and selections verified',
-                                   'Instruct timing and selections verified')) for row in lines[-2:]):status='complete'
+                                   'Instruct timing and selections verified','Complete development checks','attention checks finished')) for row in lines[-2:]):status='complete'
             elif last.startswith('Waiting for'):status='waiting'
         yield name,dict(age_s=elapsed,status=status,message=last[:120])
 

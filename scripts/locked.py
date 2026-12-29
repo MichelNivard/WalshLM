@@ -22,6 +22,7 @@ def plan(phase):
         yield (),('release.fixture',)
     elif phase=='judge':
         # The independent 7B judge uses a single card and all CPU staging capacity.
+        yield ('1',),('scripts.temperatures','card2','scripts.judge_probe')
         for task in ('judge','rewrite_review'):yield from stage(task,('1',))
     elif phase=='intervals':
         for key in KEYS:yield (),('evaluation.interval_run',key)

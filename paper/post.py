@@ -79,6 +79,10 @@ We tried two answers.
 
 The [bit layout](FORMAT.md) includes the accounting at 3 and 2.5 bits. The [related work notes](RELATED.md) cover earlier methods for changing the range, rotating weights and isolating outliers.
 
+![1.7B Instruct development comparison across all three projection budgets](figures/range-1.7B-Instruct.svg)
+
+The same comparison is available for [1.7B Base](figures/range-1.7B-Base.svg), [135M Base](figures/range-135M-Base.svg) and [135M Instruct](figures/range-135M-Instruct.svg).
+
 ### A swap that worked on Base and failed on chat
 
 We took the full wide fit and located every group that actually used the extra range. In Base, there were **{a['extended']:,} out of {a['groups']:,}**. That is about {a['extended']*1e6/a['groups']:.0f} per million. We copied only those reconstructed groups into the earlier fit. Then we tried the opposite swap. These two hybrids are diagnostic experiments. Releasing either would require accounting for the extra information needed to identify the swapped groups.
