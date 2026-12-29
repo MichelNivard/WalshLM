@@ -8,6 +8,7 @@ bin=$build/bin
 flags=()
 case "$kind" in
     hip)
+        if test -f runtime/choices.h; then "${WALSH_PYTHON:-python}" -m runtime.enable "$tree"; fi
         : "${ROCM_PATH:?set ROCM_PATH to the HIP SDK}"
         export HIP_PATH="$ROCM_PATH"
         export PATH="$ROCM_PATH/llvm/bin:$ROCM_PATH/bin:$PATH"

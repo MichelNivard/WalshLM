@@ -37,7 +37,7 @@ def active(now):
 
 def workers(now):
     names=['curves','ranges','second','third','short','draws','short-draws','promote','advance-small','advance-large',
-        'advance-small-chat','advance-large-chat','gradient','judge-ranges']
+        'advance-small-chat','advance-large-chat','gradient','low-base','judge-ranges']
     for name in names:
         path=LOG/(name+'.log')
         if not path.exists():continue

@@ -23,3 +23,13 @@ class Choice(TestCase):
         code=emit(rows)
         self.assertIn('GGML_TYPE_WALSH_PAIR_PAGE',code['runtime/choices.h'])
         self.assertIn('32, 16, 2, 4',code['walshlm/tiles.py'])
+    def test_patch(self):
+        from runtime.enable import baseline,generate
+        header=baseline()
+        rows={'hip':{'rows':[]},'triton':{'rows':[]}}
+        new=generate(header,emit(rows)['runtime/choices.h'])
+        self.assertIn('wl_selected<mode>(choice,',new)
+        self.assertIn('wl_prefill<mode,32,64>',new)
+        self.assertEqual(new.count('static inline int wl_pick('),1)
+        self.assertIn('walsh_mm<mode,N>',new)
+        with self.assertRaises(ValueError):generate(header.replace('dim3 threads','dim3 broken'),'')

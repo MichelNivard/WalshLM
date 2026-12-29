@@ -1,0 +1,90 @@
+# Reproducing the study
+
+To review the numbers without any GPUs, run `python3 -m scripts.audit_public` in a checkout. It sums the published statistics over examples, checks the relationship between the generated checks and selection scores, verifies file digests and checks packed costs. See [the CPU instructions](README.md) for the one-command model smoke test. These are separate checks. In particular, re-summing statistics does not regenerate predictions.
+
+## Environment for recomputation
+
+This is a research workload. The two large searches store 72 GiB of indices in total before metadata. Hundreds of fitted models, calibration checkpoints and per-task caches add hundreds of GiB. Keep an eye on host memory, available disk, temperature and VRAM on each card. The measured system uses two discrete gfx1100 devices, each with its own 20 GiB, and a separate integrated GPU. Match [the measured device report](results/devices.json) before comparing speed.
+
+The locked training inputs include Python 3.12.3, the ROCm lockfile and exact dependency bytes. The commands below assume Linux, an existing working ROCm driver, uv, Git, curl and a Bash shell in the project root. The [HIP instructions](runtime/README.md) cover the separate native build. Check the [environment decisions](DECISIONS.md) before changing any pins.
+
+```bash
+uv venv --python 3.12.3 .venv
+source .venv/bin/activate
+grep -E '^(torch|pytorch-triton-rocm)==' configs/rocm.lock > .venv/accelerator.txt
+grep -Ev '^(torch|pytorch-triton-rocm)==' configs/rocm.lock > .venv/libraries.txt
+uv pip install --no-deps --index-url https://download.pytorch.org/whl/rocm6.4 -r .venv/accelerator.txt
+uv pip install --no-deps -r .venv/libraries.txt
+python -m scripts.study plan
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export ROCR_VISIBLE_DEVICES=0
+```
+
+The plan prints every module invocation through the range ablations. To execute the study, make a clean, separate checkout with a new output directory. This uses the current committed revision and retains the published results separately for comparison. Keep this shell active so the environment still points to the installed interpreter.
+
+```bash
+run=$(bash scripts/study_checkout.sh)
+cd "$run"
+export HF_HOME="$PWD/.local/hf" TRITON_CACHE_DIR="$PWD/.local/triton"
+python -m scripts.study download --execute
+python -m scripts.study data --execute
+```
+
+The download reads [model and corpus pins](configs/inputs.json), [individual corpus checksums](configs/data-files.json), [chat benchmark pins](configs/chat-eval.json) and the [local judge manifest](configs/judge.json). It installs an isolated LightEval reference for prompt and scoring checks. It requires public network access, including the upstream dataset providers. It does not publish anything. If a judge weight download stalls after the smaller files finish, `python -m scripts.judge_ranges` resumes bounded ranges and validates each full shard. The score workers use local files only.
+
+The data phase produces training, development and sealed evaluation inputs. It reconstructs the supplementary overlap audit and repairs affected chat calibration rows before any model selection. For historical comparability the small grid reproduces the uncorrected 16× jobs too. The recheck command explicitly supersedes their run IDs and fits replacements. Use the resulting registry flags when inspecting the numerical tables.
+
+## Fit and compare
+
+For a simple serial replay, keep one discrete card visible. The second card can process independent stages. For example, after the small search, the large search can run while the small grid is training. Each phase is single writer. Finish both grids and the small research phase before the range experiments.
+
+```bash
+export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1
+for phase in small-search small-grid small-research large-search large-grid ranges
+do
+  python -m scripts.study "$phase" --execute || break
+done
+```
+
+Use `python3 scripts/progress.py --workers` and inspect the private stage records under `.local/logs`. For a graceful stop, create `.local/STOP` and wait for the worker to exit at a checkpoint boundary. Remove the flag to resume. A numbered plan step can be restarted with `python -m scripts.study PHASE --execute --start N`. The stage runner invokes the same individual programs used by the workers. For a particular fit use the lower-level controller below. Resuming a fit completes its weights. Replay its stage step to score it and register the result.
+
+```bash
+python -m walshlm.queue status
+python -m walshlm.queue resume "$ID"
+python -m walshlm.queue verify "$ID"
+```
+
+A fresh search has its own completion manifest including timing. Dependent fits can consequently have new IDs even when packed bytes agree. Match the checkpoint, settings, seed and weight digest instead of copying manifests from the published run. Several reduction orders produce different BF16 logits. See [the historical replay](STATUS.md) for the archived CPU comparison. The private pilot archive is unnecessary for fitting the public models.
+
+## Repeated draws and decisions
+
+After the range phase, evaluate both Base tracks before transferring settings to Instruct. The large follow-up first selects which of the two range methods to scale at each rate. The procedure in [the research log](ROUNDS.md) fixes the contrast and the number of draws. The following serial form drains the GPUs between fitting and timing. For concurrent workers, leave both cards idle during every timing stage. Save the contents of `.local/panels` along with the local run directory.
+
+```bash
+for key in SmolLM2-135M SmolLM2-1.7B SmolLM2-135M-Instruct SmolLM2-1.7B-Instruct
+do
+  python -m scripts.advance "$key" || break
+  python -m runtime.measure development "$key" || break
+  python -m runtime.measure development "$key" --verify || break
+  python -m scripts.stability decide "$key" || break
+done
+python -m scripts.low_rate --selected
+python scripts/summary.py
+python -m scripts.registry
+python -m scripts.audit_public
+```
+
+Review all four decisions before freezing. `python -m evaluation.freeze` checks the matched treatments, seeds, eligibility and file contents, and writes the local lock. Commit the lock and the four decision files in the reproduction checkout before any final scores. A changed decision invalidates evaluation. Use a new run for a changed study.
+
+## NVFP4 only
+
+The original reference can be reproduced without calibration. From the project root in the pinned environment, fetch the model snapshots with `python -m scripts.pin fetch`, then run these commands for any of the four checkpoint names.
+
+```bash
+key=SmolLM2-1.7B
+python -m scripts.initial "$key" nv
+python -m walshlm.run ".local/initial/$key/nv" --backend decoded --device cpu --prompt 'A river flows'
+```
+
+Compare the SHA-256 of `packed.safetensors` with `artifact` in `results/dev/initial/KEY/nv.json`. The separate [rebuild check](results/nvfp4-preflight.json) covers all four original files and two small matched pilots. Their sources and split arrays were shared read-only. Fit directories and outputs were independent. The final matched controls require the frozen treatment index. They use their own 16-weight blocks and all 126 legal nonzero scale choices. No Walsh selector search is required.
+
