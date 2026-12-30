@@ -299,3 +299,9 @@ The [worker-time ledger](results/campaign/quality-cost.csv) covers all 82 token 
 ## Original NVFP4 across all four checkpoints
 
 The [eight completed task suites](TASKS.md) now give direct BF16 and original NVFP4 comparisons for each checkpoint. The original control lost 1.27 and 2.23 percentage points on Base at 135M and 1.7B, and 1.25 and 1.57 points on Instruct. These are differences between unrounded scores. At 1.7B, Instruct GSM8K fell by 5.99 points while the four-component IFEval mean rose 0.63 points. The all-method analysis will pair the same items across the full locked panel before drawing conclusions. Run `python3 -m scripts.suite_page --verify --partial` for this snapshot. Both large treatment-matched controls are running.
+
+## First 1.7B finalists on the full task lists
+
+The 4.5-bit Base fit scored 48.57% on the nine task groups. Its gains against original and matched A NVFP4 were 1.77 and 1.58 percentage points. The 4.5-bit Instruct fit scored 48.55% across seven groups, with gains of 1.29 and 1.18 points. BF16 scored 49.02% and 48.82% respectively. Each fit used all 49,711 Base or 35,831 Instruct prompts without truncating the inputs. See [the task breakdown and token metrics](TASKS.md).
+
+On five-shot 1.7B Instruct GSM8K, original NVFP4 and matched A each solved 558 of 1,319 questions. They shared 408 successes, with another 150 unique to each control. That difference in which answers were correct matters for paired comparisons. Both 135M 4.5-bit suites are now running. Extra controls, the lower rates, final intervals and deployment measurements remain outstanding.
