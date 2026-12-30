@@ -33,6 +33,33 @@ Fit letters refer to NVFP4 controls within a checkpoint. ★ marks the NVFP4 sel
 | OpenBookQA | 500 | 44.40 | — |
 | GSM8K | 1,319 | 30.86 | — |
 
+## 1.7B Instruct
+
+35,831 prompts per method. [Per-item statistics](results/core/SmolLM2-1.7B-Instruct) · [Selection](results/choices/SmolLM2-1.7B-Instruct.json) · [Token measures](BENCHMARKS.md)
+
+| Method | Fit | Core mean % | PPL | Agree % | Correct % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [BF16](results/core/SmolLM2-1.7B-Instruct/bf16/all.json) | — | **48.82** | 2.3663 | 100.00 | 75.25 |
+| Original NVFP4 | — | pending | — | — | — |
+
+### Scores by task
+
+| Task % | Prompts | BF16 | Original NVFP4 |
+| --- | ---: | ---: | ---: |
+| IFEval mean | 541 | 54.71 | — |
+| Prompt, strict |  | 47.69 | — |
+| Prompt, loose |  | 50.65 | — |
+| Instruction, strict |  | 58.75 | — |
+| Instruction, loose |  | 61.75 | — |
+| HellaSwag | 10,042 | 65.48 | — |
+| ARC mean | 3,548 | 47.68 | — |
+| ARC Easy | 2,376 | 55.09 | — |
+| ARC Challenge | 1,172 | 40.27 | — |
+| PIQA | 1,838 | 74.65 | — |
+| MMLU-Pro | 12,032 | 18.23 | — |
+| BBH mean | 6,511 | 32.72 | — |
+| GSM8K | 1,319 | 48.29 | — |
+
 ## 135M Base
 
 49,711 prompts per method. [Per-item statistics](results/core/SmolLM2-135M) · [Selection](results/choices/SmolLM2-135M.json) · [Token measures](BENCHMARKS.md)

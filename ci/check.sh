@@ -17,4 +17,10 @@ fi
 if [[ -f results/task-scores.csv ]]; then python -m scripts.task_tables --verify; fi
 if [[ -f results/chat-contrasts.csv ]]; then python -m scripts.chat_tables --verify; fi
 if [[ -f results/deployment-quality.csv ]]; then python -m scripts.deployment_tables --verify; fi
+for f in results/campaign/*-cost.csv; do
+  if [[ -f "$f" ]]; then
+    phase=${f##*/}
+    python -m scripts.campaign_costs "${phase%-cost.csv}" --verify
+  fi
+done
 python -m unittest discover -s tests -v

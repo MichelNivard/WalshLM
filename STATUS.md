@@ -289,3 +289,9 @@ The complete [135M task reference results](TASKS.md) now cover 49,711 Base items
 Both 1.7B Instruct workers resumed from the existing frozen campaign. See [the restart record](results/campaign/core-resume-01.json) for the 358 saved batches and elapsed time before the stop. Each completed batch passed the digest check. The original and matched controls, selected recipes, campaign fingerprint and test prompts are unchanged.
 
 The deployment preflight found 100 distinct runtime and weight combinations plus 34 dense decodes used for comparison. Each Base subset has 42,990 targets. The two Instruct subsets cover 8,314 and 9,939 assistant targets in size order. Both sizes use the same selected task IDs within variant. CPU cache and drift checks passed on 135M development data. Final packed GPU results are pending.
+
+## All four BF16 task references
+
+Instruct at 1.7B scored 48.82% over the seven task groups. Its [35,831 items](TASKS.md) include all 27 BBH subtasks, the full IFEval set and 1,319 five-shot GSM8K questions. No question lost input tokens. Of 250 word-sorting generations, 132 reached the output cap. The seven-group mean weights this subtask as one of the 27 equally weighted BBH scores. The suite occupied 16,340 seconds across both attempts, including 12,241 before the stop. See the [earlier attempt](results/campaign/core-resume-01.json).
+
+The [worker-time ledger](results/campaign/quality-cost.csv) covers all 82 token campaign labels, 76 measured jobs and six file-identical aliases. The measured jobs totaled 3.47 worker-hours including startup and cooling. Run `python3 -m scripts.campaign_costs quality --verify` to check the files and costs. Original NVFP4 is running on both large checkpoints.
