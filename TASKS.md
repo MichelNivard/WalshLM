@@ -73,22 +73,23 @@ Fit letters refer to NVFP4 controls within a checkpoint. ★ marks the NVFP4 sel
 | [BF16](results/core/SmolLM2-135M/bf16/all.json) | — | **32.05** | 7.7359 | 100.00 | 59.17 |
 | [Original NVFP4](results/core/SmolLM2-135M/original/all.json) | — | **30.78** | 9.0345 | 82.26 | 56.93 |
 | [NVFP4 A ★](results/core/SmolLM2-135M/matched/all.json) | — | **31.49** | 8.2269 | 88.21 | 58.15 |
+| [4.5 bits](results/core/SmolLM2-135M/4.5/all.json) | A | **31.84** | 7.8923 | 93.24 | 58.87 |
 
 ### Scores by task
 
-| Task % | Prompts | BF16 | Original NVFP4 | NVFP4 A ★ |
-| --- | ---: | ---: | ---: | ---: |
-| HellaSwag | 10,042 | 42.17 | 40.10 | 40.30 |
-| ARC mean | 3,548 | 44.46 | 42.06 | 42.36 |
-| ARC Easy | 2,376 | 58.96 | 56.40 | 57.15 |
-| ARC Challenge | 1,172 | 29.95 | 27.73 | 27.56 |
-| PIQA | 1,838 | 68.55 | 66.21 | 67.03 |
-| MMLU-Pro | 12,032 | 11.08 | 10.97 | 11.20 |
-| CommonsenseQA | 1,221 | 34.32 | 32.76 | 33.42 |
-| TriviaQA | 17,944 | 1.84 | 1.20 | 3.47 |
-| Winogrande | 1,267 | 51.38 | 50.75 | 51.46 |
-| OpenBookQA | 500 | 33.20 | 31.40 | 33.40 |
-| GSM8K | 1,319 | 1.44 | 1.59 | 0.76 |
+| Task % | Prompts | BF16 | Original NVFP4 | NVFP4 A ★ | 4.5 bits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HellaSwag | 10,042 | 42.17 | 40.10 | 40.30 | 41.80 |
+| ARC mean | 3,548 | 44.46 | 42.06 | 42.36 | 43.78 |
+| ARC Easy | 2,376 | 58.96 | 56.40 | 57.15 | 58.29 |
+| ARC Challenge | 1,172 | 29.95 | 27.73 | 27.56 | 29.27 |
+| PIQA | 1,838 | 68.55 | 66.21 | 67.03 | 68.12 |
+| MMLU-Pro | 12,032 | 11.08 | 10.97 | 11.20 | 11.25 |
+| CommonsenseQA | 1,221 | 34.32 | 32.76 | 33.42 | 33.74 |
+| TriviaQA | 17,944 | 1.84 | 1.20 | 3.47 | 1.45 |
+| Winogrande | 1,267 | 51.38 | 50.75 | 51.46 | 51.54 |
+| OpenBookQA | 500 | 33.20 | 31.40 | 33.40 | 33.40 |
+| GSM8K | 1,319 | 1.44 | 1.59 | 0.76 | 1.44 |
 
 ## 135M Instruct
 
@@ -99,24 +100,25 @@ Fit letters refer to NVFP4 controls within a checkpoint. ★ marks the NVFP4 sel
 | [BF16](results/core/SmolLM2-135M-Instruct/bf16/all.json) | — | **30.90** | 3.6377 | 100.00 | 67.36 |
 | [Original NVFP4](results/core/SmolLM2-135M-Instruct/original/all.json) | — | **29.65** | 4.2322 | 82.80 | 64.29 |
 | [NVFP4 A](results/core/SmolLM2-135M-Instruct/matched/all.json) | — | **29.58** | 3.9044 | 88.20 | 66.00 |
+| [4.5 bits](results/core/SmolLM2-135M-Instruct/4.5/all.json) | A | **30.53** | 3.7066 | 93.60 | 66.97 |
 
 ### Scores by task
 
-| Task % | Prompts | BF16 | Original NVFP4 | NVFP4 A |
-| --- | ---: | ---: | ---: | ---: |
-| IFEval mean | 541 | 29.95 | 25.94 | 26.42 |
-| Prompt, strict |  | 22.55 | 17.74 | 18.48 |
-| Prompt, loose |  | 24.21 | 19.96 | 20.52 |
-| Instruction, strict |  | 35.49 | 31.65 | 32.13 |
-| Instruction, loose |  | 37.53 | 34.41 | 34.53 |
-| HellaSwag | 10,042 | 40.48 | 39.12 | 38.94 |
-| ARC mean | 3,548 | 37.21 | 35.25 | 35.21 |
-| ARC Easy | 2,376 | 44.91 | 42.42 | 42.26 |
-| ARC Challenge | 1,172 | 29.52 | 28.07 | 28.16 |
-| PIQA | 1,838 | 66.97 | 66.00 | 65.45 |
-| MMLU-Pro | 12,032 | 12.06 | 11.77 | 11.39 |
-| BBH mean | 6,511 | 28.26 | 27.83 | 27.83 |
-| GSM8K | 1,319 | 1.36 | 1.67 | 1.82 |
+| Task % | Prompts | BF16 | Original NVFP4 | NVFP4 A | 4.5 bits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| IFEval mean | 541 | 29.95 | 25.94 | 26.42 | 28.02 |
+| Prompt, strict |  | 22.55 | 17.74 | 18.48 | 20.15 |
+| Prompt, loose |  | 24.21 | 19.96 | 20.52 | 22.74 |
+| Instruction, strict |  | 35.49 | 31.65 | 32.13 | 33.21 |
+| Instruction, loose |  | 37.53 | 34.41 | 34.53 | 35.97 |
+| HellaSwag | 10,042 | 40.48 | 39.12 | 38.94 | 40.27 |
+| ARC mean | 3,548 | 37.21 | 35.25 | 35.21 | 36.75 |
+| ARC Easy | 2,376 | 44.91 | 42.42 | 42.26 | 44.57 |
+| ARC Challenge | 1,172 | 29.52 | 28.07 | 28.16 | 28.92 |
+| PIQA | 1,838 | 66.97 | 66.00 | 65.45 | 66.70 |
+| MMLU-Pro | 12,032 | 12.06 | 11.77 | 11.39 | 11.79 |
+| BBH mean | 6,511 | 28.26 | 27.83 | 27.83 | 28.73 |
+| GSM8K | 1,319 | 1.36 | 1.67 | 1.82 | 1.44 |
 
 ## Reproduce the page
 

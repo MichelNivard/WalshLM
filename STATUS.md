@@ -305,3 +305,7 @@ The [eight completed task suites](TASKS.md) now give direct BF16 and original NV
 The 4.5-bit Base fit scored 48.57% on the nine task groups. Its gains against original and matched A NVFP4 were 1.77 and 1.58 percentage points. The 4.5-bit Instruct fit scored 48.55% across seven groups, with gains of 1.29 and 1.18 points. BF16 scored 49.02% and 48.82% respectively. Each fit used all 49,711 Base or 35,831 Instruct prompts without truncating the inputs. See [the task breakdown and token metrics](TASKS.md).
 
 On five-shot 1.7B Instruct GSM8K, original NVFP4 and matched A each solved 558 of 1,319 questions. They shared 408 successes, with another 150 unique to each control. That difference in which answers were correct matters for paired comparisons. Both 135M 4.5-bit suites are now running. Extra controls, the lower rates, final intervals and deployment measurements remain outstanding.
+
+## Four completed 4.5-bit comparisons
+
+At 135M, 4.5-bit Base reached 31.84% and Instruct reached 30.53% on the [core task lists](TASKS.md). The measured gains against original NVFP4 were 1.05 and 0.87 points respectively. Against the 4.5-bit matched controls they were 0.35 and 0.95 points. Compare these with the corresponding BF16 means of 32.05% and 30.90%. On 135M Base, matched NVFP4 scored higher on TriviaQA even though its average was lower. Both 1.7B 3-bit tests are now running.
