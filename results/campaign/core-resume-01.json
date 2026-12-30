@@ -1,0 +1,89 @@
+{
+  "jobs": {
+    "58fa71c25f9238171b6d05feb99650877182281e722bd393ed79c7ad57a05495": {
+      "batches": 221,
+      "by_task": {
+        "arc:challenge": 1172,
+        "arc:easy": 2376,
+        "bbh:boolean_expressions": 250,
+        "bbh:causal_judgement": 187,
+        "bbh:date_understanding": 250,
+        "bbh:disambiguation_qa": 250,
+        "bbh:dyck_languages": 250,
+        "bbh:formal_fallacies": 250,
+        "bbh:geometric_shapes": 250,
+        "bbh:hyperbaton": 250,
+        "bbh:logical_deduction_five_objects": 250,
+        "bbh:logical_deduction_seven_objects": 250,
+        "bbh:logical_deduction_three_objects": 250,
+        "bbh:movie_recommendation": 250,
+        "bbh:multistep_arithmetic_two": 250,
+        "bbh:navigate": 250,
+        "bbh:object_counting": 250,
+        "bbh:penguins_in_a_table": 146,
+        "bbh:reasoning_about_colored_objects": 250,
+        "bbh:ruin_names": 250,
+        "bbh:salient_translation_error_detection": 250,
+        "bbh:snarks": 178,
+        "bbh:sports_understanding": 250,
+        "bbh:temporal_sequences": 250,
+        "bbh:tracking_shuffled_objects_five_objects": 250,
+        "bbh:tracking_shuffled_objects_seven_objects": 250,
+        "bbh:tracking_shuffled_objects_three_objects": 250,
+        "bbh:web_of_lies": 250,
+        "bbh:word_sorting": 64,
+        "hellaswag": 10042,
+        "ifeval": 541,
+        "mmlu_pro": 12032,
+        "piqa": 1838
+      },
+      "cache": "ef97b49c907a35105f67fd52b082c4d5fae5d50d17fb2671b20942081d6aea47",
+      "first_lock_created": 1798569994.8432114,
+      "items": 34326,
+      "job": {
+        "key": "SmolLM2-1.7B-Instruct",
+        "label": "bf16",
+        "split": null,
+        "stage": "core"
+      },
+      "pre_pause_hash": "b5cc324eab455a257e05a443cb8b65f4fdf852cc2c14e1e3f2e6ff8f8d13fb33",
+      "prior_gpu": 0,
+      "restart_gpu": 1,
+      "seconds_until_pause": 12240.847
+    },
+    "b8bdd80b5bea15b7ca29ecf1ffe598480ceab7fa8c90d1de8f116fe4f68d1416": {
+      "batches": 137,
+      "by_task": {
+        "arc:challenge": 1172,
+        "arc:easy": 2376,
+        "bbh:boolean_expressions": 250,
+        "bbh:causal_judgement": 187,
+        "bbh:date_understanding": 250,
+        "bbh:disambiguation_qa": 250,
+        "bbh:dyck_languages": 192,
+        "hellaswag": 10042,
+        "ifeval": 541,
+        "mmlu_pro": 12032,
+        "piqa": 1838
+      },
+      "cache": "fef3887eca1bc2a95676427036cf57c3542c6dc98e127c640f93432eeaab7364",
+      "first_lock_created": 1798578493.5020294,
+      "items": 29130,
+      "job": {
+        "key": "SmolLM2-1.7B-Instruct",
+        "label": "original",
+        "split": null,
+        "stage": "core"
+      },
+      "pre_pause_hash": "74eba6f71ba37f8ce36e69381a41267df304d8d817c1b06747eb6735f0c51134",
+      "prior_gpu": 1,
+      "restart_gpu": 0,
+      "seconds_until_pause": 3742.188
+    }
+  },
+  "pause": 1798582235.6898136,
+  "plan": "3b56ad3afd472efc4bc6cb84b0d51cdb84fc19092f7d3ccce061d88689dd6149",
+  "reason": "manual pause",
+  "resumed": 1798616598,
+  "stage": "core"
+}

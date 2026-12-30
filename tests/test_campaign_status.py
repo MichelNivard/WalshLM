@@ -4,6 +4,19 @@ from unittest.mock import patch
 from scripts import campaign_status as cs
 
 class Inspect(unittest.TestCase):
+    def test_long_log_and_new_session(self):
+        with tempfile.TemporaryDirectory() as name:
+            log=Path(name)/'core-0-0.log'
+            row='begin '+'c'*64+' ignored\n'+'sensors 2500\n'*3000
+            for padding in (0,16299,16322):
+                log.write_text('a'*padding+'\n'+row+'sensors 3000')
+                self.assertEqual(cs.last(log,time.time())['job'],'c'*10)
+            log.write_text(row+'123 begin worker\nsensors 3000\n')
+            self.assertNotIn('job',cs.last(log,time.time()))
+            log.write_text(row+'begin '+'z'*64+' ignored\n')
+            self.assertEqual(cs.last(log,time.time())['job'],'c'*10)
+            log.write_text(row+'100 exit 0')
+            self.assertEqual(cs.last(log,time.time())['status'],'exited')
     def test_receipt(self):
         with tempfile.TemporaryDirectory() as name:
             root=Path(name)

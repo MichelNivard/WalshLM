@@ -10,7 +10,8 @@ class Campaign(TestCase):
 
     def test_schedule(self):
         plan=[(phase,gpus,args) for phase in locked.PHASES for gpus,args in locked.plan(phase)]
-        self.assertEqual(len(plan),35)
+        self.assertEqual(len(plan),37)
+        self.assertIn(('tables',(),('scripts.deployment_tables','--verify')),plan)
         self.assertEqual(next(locked.plan('judge')),(('1',),('scripts.temperatures','card2','scripts.judge_probe')))
         for stage in ['quality','core','chat','deployed','judge','rewrite_review']:
             jobs=[(d,c) for p,d,c in plan if c[:2]==('evaluation.campaign',stage)]
@@ -22,5 +23,5 @@ class Campaign(TestCase):
     def test_plan_is_read_only(self):
         with patch('scripts.locked.subprocess.Popen') as popen,patch('builtins.print') as listing:
             locked.run(locked.PHASES,False)
-            self.assertEqual(listing.call_count,35)
+            self.assertEqual(listing.call_count,37)
             popen.assert_not_called()

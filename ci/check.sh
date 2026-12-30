@@ -16,4 +16,5 @@ elif [[ -d results/quality ]]; then
 fi
 if [[ -f results/task-scores.csv ]]; then python -m scripts.task_tables --verify; fi
 if [[ -f results/chat-contrasts.csv ]]; then python -m scripts.chat_tables --verify; fi
+if [[ -f results/deployment-quality.csv ]]; then python -m scripts.deployment_tables --verify; fi
 python -m unittest discover -s tests -v

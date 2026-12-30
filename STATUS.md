@@ -283,3 +283,9 @@ The 1.7B Base BF16 suite completed in 3,725 seconds with no prompt truncations. 
 ## Both small BF16 references
 
 The complete [135M task reference results](TASKS.md) now cover 49,711 Base items and 35,831 Instruct items. The Base suite took 1,553 seconds and the chat suite took 3,221 seconds. The Instruct checks include 541 IFEval prompts, 834 instructions and 27 BBH subtasks. Zero-shot IFEval passed 22.55% of prompts under strict scoring and 24.21% under loose scoring. Of 541 generations, 229 reached the output cap. Prompt truncation and generation limits have separate counters. The two large Instruct workers now evaluate BF16 and original NVFP4.
+
+## Checkpointed restart and deployment checks
+
+Both 1.7B Instruct workers resumed from the existing frozen campaign. See [the restart record](results/campaign/core-resume-01.json) for the 358 saved batches and elapsed time before the stop. Each completed batch passed the digest check. The original and matched controls, selected recipes, campaign fingerprint and test prompts are unchanged.
+
+The deployment preflight found 100 distinct runtime and weight combinations plus 34 dense decodes used for comparison. Each Base subset has 42,990 targets. The two Instruct subsets cover 8,314 and 9,939 assistant targets in size order. Both sizes use the same selected task IDs within variant. CPU cache and drift checks passed on 135M development data. Final packed GPU results are pending.

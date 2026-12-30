@@ -30,20 +30,32 @@ def one(plan,now):
     return dict(phase=spec['stage'],planned=len(jobs),receipts=done,aliases=aliases,measured=wall,
                 plan=plan.parent.name,age_s=round(now-plan.stat().st_mtime))
 
-def last(path,now):
+def backwards(path,chunk=16384):
+    """Scan past long runs of sensor samples. Stop at the latest worker or job boundary."""
     with path.open('rb') as f:
-        f.seek(max(0,path.stat().st_size-16384))
-        lines=f.read().decode('utf8','replace').splitlines()
+        end=f.seek(0,2)
+        tail=b''
+        while end:
+            start=max(0,end-chunk)
+            f.seek(start)
+            parts=(f.read(end-start)+tail).split(b'\n')
+            end=start
+            tail=parts[0][:256]
+            for line in reversed(parts[1:]):yield line[:256].decode('utf8','replace')
+        if tail:yield tail.decode('utf8','replace')
+
+def last(path,now):
     # Restrict output to our controller's identifiers. Never copy log text.
     status='running'
     state={}
-    for line in reversed(lines):
+    for line in backwards(path):
         fields=line.split()
         if not fields:continue
         if fields[0].isdigit() and len(fields)>2 and fields[1]=='exit':
             status='exited' if fields[2]=='0' else 'failed'
             break
-        if fields[0]=='begin' and len(fields)>2 and len(fields[1])==64:
+        if fields[0]=='begin' and len(fields)>2 and len(fields[1])==64 and all(
+                c in '0123456789abcdef' for c in fields[1]):
             state['job']=fields[1][:10]
             break
         if fields[0].isdigit() and fields[1:2]==['begin']:break

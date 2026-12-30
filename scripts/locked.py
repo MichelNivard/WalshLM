@@ -30,7 +30,8 @@ def plan(phase):
         for opts in [(),('--verify',)]:
             yield ('0,1',),('runtime.measure','deployment',*KEYS,*opts)
     elif phase=='tables':
-        for module in ('scripts.quality_tables','scripts.task_tables','scripts.chat_tables','scripts.transfer_report'):
+        for module in ('scripts.quality_tables','scripts.task_tables','scripts.chat_tables','scripts.transfer_report',
+                       'scripts.deployment_tables'):
             for opts in [(),('--verify',)]:yield (),(module,*opts)
         reports=[scope+'-'+k for k in KEYS for scope in ('development','deployment')]
         yield (),('runtime.traces','--export',*reports)

@@ -103,6 +103,9 @@ class TorchSession:
         with torch.inference_mode():
             if reset:self.past=None
             x=torch.tensor(ids,dtype=torch.long,device=self.device)
+            # Like the ggml client, accept one unbatched sequence on cache updates.
+            if x.ndim==1:x=x.unsqueeze(0)
+            if x.ndim!=2 or not x.numel():raise ValueError('invalid token batch')
             result=self.engine(input_ids=x,past_key_values=self.past,use_cache=True,logits_to_keep=0 if op==1 else 1)
             self.past=result.past_key_values
             if op==0:return result.logits[:,-1].argmax(-1).cpu().numpy().astype('<i4')
